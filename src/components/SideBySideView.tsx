@@ -25,6 +25,7 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
   );
   const [modalState, setModalState] = useState<'none' | 'approve' | 'reject' | 'need_proof'>('none');
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [ssoPreviewOpen, setSsoPreviewOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const matchScore = item.aiMatchScore ?? 88;
@@ -309,10 +310,10 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => onNavigate('profile')}
+                  onClick={() => setSsoPreviewOpen(true)}
                   className="px-3 py-1.5 rounded-lg bg-[#dae2fd] text-[#091426] font-bold text-[11px] hover:bg-[#eaedff] transition-colors cursor-pointer"
                 >
-                  Profil SSO
+                  Detail SSO
                 </button>
               </div>
 
@@ -597,6 +598,59 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
                 className="px-5 py-2 rounded-xl bg-[#091426] text-white hover:bg-[#1d4ed8] text-[13px] font-bold cursor-pointer shadow-sm"
               >
                 Konfirmasi &amp; Proses
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {ssoPreviewOpen && (
+        <div className="fixed inset-0 z-50 bg-[#091426]/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-[#eaedff] space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#f2f3ff]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#1d4ed8]">verified_user</span>
+                <h4 className="text-[16px] font-bold text-[#091426]">
+                  Identitas SSO SIAKAD Pengklaim
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSsoPreviewOpen(false)}
+                className="text-[#45474c] hover:text-[#091426] cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="space-y-2.5 text-[13px] bg-[#f2f3ff] p-4 rounded-xl border border-[#eaedff]">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-[#45474c] block">Nama</span>
+                <span className="font-bold text-[#091426]">{claimantName}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-[#45474c] block">NIM &amp; Program</span>
+                <span className="font-semibold text-[#131b2e]">
+                  {claimantNim} • {claimantMajor}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-[#45474c] block">Kontak Resmi</span>
+                <span className="font-mono text-[12px] text-[#131b2e]">
+                  {item.claimantPhone || '+62 812-9876-5432'} • {item.claimantEmail || `${claimantNim}@std.stei.ac.id`}
+                </span>
+              </div>
+              <div className="pt-1 text-[11px] font-bold text-[#00a472] flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                Status Mahasiswa Reguler Aktif (Tervalidasi)
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSsoPreviewOpen(false)}
+                className="px-5 py-2 rounded-xl bg-[#091426] text-white text-[13px] font-bold cursor-pointer"
+              >
+                Tutup
               </button>
             </div>
           </div>

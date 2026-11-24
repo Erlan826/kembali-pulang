@@ -18,6 +18,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'laporan' | 'klaim' | 'riwayat'>('laporan');
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
   const [secretAnswer, setSecretAnswer] = useState('');
   const [modalError, setModalError] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ title: string; desc: string } | null>(null);
@@ -95,14 +96,6 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             <div className="text-[16px] font-bold text-[#1d4ed8]">{activeClaims.length}</div>
             <div className="text-[11px] text-[#45474c]">Klaim Berjalan</div>
           </div>
-
-          <button
-            onClick={() => setIsClaimModalOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#1d4ed8] text-white rounded-xl text-[13px] font-bold hover:bg-[#1d4ed8]/90 transition-all shadow-md cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[18px]">verified</span>
-            <span>Buka Modal Klaim #{targetItem.id}</span>
-          </button>
         </div>
       </div>
 
@@ -212,7 +205,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
 
               <div className="flex items-center gap-2 w-full lg:w-auto">
                 <button
-                  onClick={() => onNavigate('coordinator')}
+                  onClick={() => setIsAuditModalOpen(true)}
                   className="flex-1 lg:flex-none px-4 py-2 bg-[#f2f3ff] text-[#131b2e] hover:bg-[#eaedff] rounded-xl text-[13px] font-bold transition-colors flex items-center justify-center gap-1.5 border border-[#eaedff] cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[18px]">history_edu</span>
@@ -573,10 +566,10 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             </ul>
             <div className="pt-2 border-t border-[#dae2fd]">
               <button
-                onClick={() => onNavigate('coordinator')}
+                onClick={() => onNavigate('catalog')}
                 className="flex items-center justify-between w-full text-[#1d4ed8] text-[13px] font-bold hover:underline cursor-pointer"
               >
-                <span>Lihat Antrean Petugas Posko</span>
+                <span>Periksa Katalog Temuan Posko</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </button>
             </div>
@@ -741,6 +734,69 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Log Audit Posko (Khusus Status Laporan Mahasiswa) */}
+      {isAuditModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#091426]/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white max-w-lg w-full rounded-2xl shadow-2xl border border-[#eaedff] p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#f2f3ff]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#1d4ed8]">history_edu</span>
+                <div>
+                  <h3 className="text-[16px] font-bold text-[#091426]">
+                    Log Audit Posko (#REP-2024-8901)
+                  </h3>
+                  <p className="text-[11px] text-[#45474c]">
+                    Riwayat penanganan barang oleh petugas Posko Perpustakaan Pusat
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAuditModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-[#f2f3ff] text-[#45474c] cursor-pointer"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-[12px]">
+              <div className="p-3 rounded-xl bg-[#f2f3ff] border border-[#eaedff]">
+                <span className="font-mono text-[11px] font-bold text-[#1d4ed8]">
+                  24 Okt 2024 • 09:15 WIB
+                </span>
+                <p className="font-bold text-[#091426] mt-0.5">
+                  Penyegelan Fisik &amp; Penyimpanan Locker #B-14
+                </p>
+                <p className="text-[#45474c]">
+                  Petugas Posko Perpustakaan menerima unit iPad Air 5 + Apple Pencil dalam kondisi baik.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#f2f3ff] border border-[#eaedff]">
+                <span className="font-mono text-[11px] font-bold text-[#1d4ed8]">
+                  24 Okt 2024 • 10:02 WIB
+                </span>
+                <p className="font-bold text-[#091426] mt-0.5">
+                  Klaim Terdeteksi • Menunggu Pencocokan Silang
+                </p>
+                <p className="text-[#45474c]">
+                  Koordinator Posko sedang memverifikasi serial number dan ciri rahasia pengklaim.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setIsAuditModalOpen(false)}
+                className="px-5 py-2 rounded-xl bg-[#091426] text-white text-[13px] font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}

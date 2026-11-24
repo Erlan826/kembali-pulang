@@ -56,6 +56,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [officers, setOfficers] = useState<OfficerRecord[]>(INITIAL_OFFICERS);
   const [editingOfficer, setEditingOfficer] = useState<OfficerRecord | null>(null);
+  const [selectedAuditItem, setSelectedAuditItem] = useState<FoundItem | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -758,10 +759,10 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onNavigate('coordinator')}
+                      onClick={() => setSelectedAuditItem(auditItem)}
                       className="text-[11px] font-bold text-[#1d4ed8] hover:underline cursor-pointer"
                     >
-                      Buka Posko
+                      Detail Audit
                     </button>
                   </div>
                 </div>
@@ -859,6 +860,68 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Audit Detail Modal (Khusus Admin) */}
+      {selectedAuditItem && (
+        <div className="fixed inset-0 z-50 bg-[#091426]/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-[#eaedff] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#f2f3ff] pb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#091426]">
+                  Detail Audit #{selectedAuditItem.id}
+                </h3>
+                <p className="text-[12px] text-[#45474c]">{selectedAuditItem.title}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAuditItem(null)}
+                className="text-[#45474c] hover:text-[#091426] cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="space-y-2 text-[12px] bg-[#f2f3ff] p-4 rounded-xl border border-[#eaedff]">
+              <div>
+                <span className="font-bold text-[#45474c] uppercase text-[10px] block">Status</span>
+                <span className="font-bold text-[#091426]">{selectedAuditItem.statusLabel}</span>
+              </div>
+              <div>
+                <span className="font-bold text-[#45474c] uppercase text-[10px] block">
+                  Lokasi Penyimpanan
+                </span>
+                <span className="text-[#131b2e]">{selectedAuditItem.storageLocation}</span>
+              </div>
+              <div>
+                <span className="font-bold text-[#45474c] uppercase text-[10px] block">
+                  Pelapor / Kurator
+                </span>
+                <span className="text-[#131b2e]">
+                  {selectedAuditItem.finderName} ({selectedAuditItem.finderRole})
+                </span>
+              </div>
+              {selectedAuditItem.bastNumber && (
+                <div>
+                  <span className="font-bold text-[#45474c] uppercase text-[10px] block">
+                    Nomor BAST
+                  </span>
+                  <span className="font-mono font-bold text-[#1d4ed8]">
+                    {selectedAuditItem.bastNumber}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedAuditItem(null)}
+                className="px-5 py-2 rounded-xl bg-[#091426] text-white text-[13px] font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}

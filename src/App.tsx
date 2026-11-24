@@ -8,6 +8,7 @@ import { ReportFoundView } from './components/ReportFoundView';
 import { ActivityView } from './components/ActivityView';
 import { ProfileView } from './components/ProfileView';
 import { AuthView } from './components/AuthView';
+import { PublicDashboardView } from './components/PublicDashboardView';
 import { CoordinatorDashboardView } from './components/CoordinatorDashboardView';
 import { SideBySideView } from './components/SideBySideView';
 import { BastHandoverView } from './components/BastHandoverView';
@@ -24,6 +25,26 @@ import {
 const FOUND_ITEMS_STORAGE_KEY = 'kp_found_items_v1';
 const LOST_REPORTS_STORAGE_KEY = 'kp_lost_reports_v1';
 const USER_PROFILE_STORAGE_KEY = 'kp_user_profile_v1';
+const AUTH_SESSION_STORAGE_KEY = 'kp_auth_session_v1';
+
+type UserRole = 'mahasiswa' | 'koordinator' | 'admin';
+
+interface AuthSession {
+  isAuthenticated: boolean;
+  role: UserRole;
+}
+
+const ROLE_HOME_VIEW: Record<UserRole, string> = {
+  mahasiswa: 'catalog',
+  koordinator: 'coordinator',
+  admin: 'admin',
+};
+
+const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
+  mahasiswa: ['catalog', 'claim', 'report-lost', 'report-found', 'activity', 'profile', 'auth'],
+  koordinator: ['coordinator', 'side-by-side', 'bast', 'report-found', 'auth'],
+  admin: ['admin', 'auth'],
+};
 
 function loadArrayFromStorage<T>(key: string, fallback: T[]): T[] {
   try {
@@ -69,9 +90,21 @@ function computeMatchScore(registered: string, answer: string): number {
 }
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<string>('catalog');
+  const [authSession, setAuthSession] = useState<AuthSession>(() =>
+    loadObjectFromStorage<AuthSession>(AUTH_SESSION_STORAGE_KEY, {
+      isAuthenticated: false,
+      role: 'mahasiswa',
+    })
+  );
+  const [currentView, setCurrentView] = useState<string>(() => {
+    const saved = loadObjectFromStorage<AuthSession>(AUTH_SESSION_STORAGE_KEY, {
+      isAuthenticated: false,
+      role: 'mahasiswa',
+    });
+    return saved.isAuthenticated ? ROLE_HOME_VIEW[saved.role] : 'public';
+  });
   const [selectedItemId, setSelectedItemId] = useState<string>('INV-2024-0891');
-  const [activeRole, setActiveRole] = useState<'mahasiswa' | 'koordinator' | 'admin'>('mahasiswa');
+  const activeRole = authSession.role;
   const [foundItems, setFoundItems] = useState<FoundItem[]>(() =>
     loadArrayFromStorage<FoundItem>(FOUND_ITEMS_STORAGE_KEY, INITIAL_FOUND_ITEMS)
   );
@@ -81,6 +114,14 @@ export default function App() {
   const [userProfile, setUserProfile] = useState<UserProfile>(() =>
     loadObjectFromStorage<UserProfile>(USER_PROFILE_STORAGE_KEY, INITIAL_USER_PROFILE)
   );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(authSession));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [authSession]);
 
   useEffect(() => {
     try {
@@ -113,11 +154,19 @@ export default function App() {
     if (itemId) {
       setSelectedItemId(itemId);
     }
-    setCurrentView(view);
+    if (!authSession.isAuthenticated) {
+      setCurrentView(view === 'auth' ? 'auth' : 'public');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const allowed = ROLE_ALLOWED_VIEWS[authSession.role];
+    const targetView = allowed.includes(view) ? view : ROLE_HOME_VIEW[authSession.role];
+    setCurrentView(targetView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenClaim = (item: FoundItem) => {
+    if (!authSession.isAuthenticated || authSession.role !== 'mahasiswa') return;
     setSelectedItemId(item.id);
     setCurrentView('claim');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -372,32 +421,59 @@ export default function App() {
     }
   };
 
-  const handleRoleChange = (role: 'mahasiswa' | 'koordinator' | 'admin') => {
-    setActiveRole(role);
-    if (role === 'koordinator') {
-      setCurrentView('coordinator');
-    } else if (role === 'admin') {
-      setCurrentView('admin');
-    } else {
-      setCurrentView('catalog');
-    }
+  const handleLoginSuccess = (role: UserRole) => {
+    setAuthSession({ isAuthenticated: true, role });
+    setCurrentView(ROLE_HOME_VIEW[role]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleLogout = () => {
+    setAuthSession((prev) => ({ ...prev, isAuthenticated: false }));
+    setCurrentView('public');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const effectiveView = !authSession.isAuthenticated
+    ? currentView === 'auth'
+      ? 'auth'
+      : 'public'
+    : ROLE_ALLOWED_VIEWS[activeRole].includes(currentView)
+    ? currentView
+    : ROLE_HOME_VIEW[activeRole];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8ff] text-[#131b2e] selection:bg-[#dce1ff] selection:text-[#001551]">
       {/* Top Global Navigation Bar */}
       <Navbar
-        currentView={currentView}
+        currentView={effectiveView}
         onNavigate={handleNavigate}
+        isAuthenticated={authSession.isAuthenticated}
         activeRole={activeRole}
-        onChangeRole={handleRoleChange}
+        onLogout={handleLogout}
         claimCount={foundItems.filter((i) => i.status === 'dalam_klaim').length}
         userProfile={userProfile}
       />
 
       {/* Main Content View Switcher */}
       <main className="flex-1 pt-20">
-        {currentView === 'catalog' && (
+        {effectiveView === 'public' && (
+          <PublicDashboardView
+            foundItems={foundItems}
+            lostReports={lostReports}
+            onGoToLogin={() => handleNavigate('auth')}
+          />
+        )}
+
+        {effectiveView === 'auth' && (
+          <AuthView
+            userProfile={userProfile}
+            onUpdateProfile={setUserProfile}
+            onLoginSuccess={handleLoginSuccess}
+            onBackToPublic={() => handleNavigate('public')}
+          />
+        )}
+
+        {effectiveView === 'catalog' && activeRole === 'mahasiswa' && (
           <CatalogView
             items={foundItems}
             onOpenClaim={handleOpenClaim}
@@ -405,7 +481,7 @@ export default function App() {
           />
         )}
 
-        {currentView === 'claim' && (
+        {effectiveView === 'claim' && activeRole === 'mahasiswa' && (
           <ClaimItemView
             item={currentItem}
             userProfile={userProfile}
@@ -414,7 +490,7 @@ export default function App() {
           />
         )}
 
-        {currentView === 'report-lost' && (
+        {effectiveView === 'report-lost' && activeRole === 'mahasiswa' && (
           <ReportLostView
             onNavigate={handleNavigate}
             onOpenClaim={handleOpenClaim}
@@ -424,15 +500,17 @@ export default function App() {
           />
         )}
 
-        {currentView === 'report-found' && (
-          <ReportFoundView
-            onNavigate={handleNavigate}
-            onItemAdded={handleAddItem}
-            userProfile={userProfile}
-          />
-        )}
+        {effectiveView === 'report-found' &&
+          (activeRole === 'mahasiswa' || activeRole === 'koordinator') && (
+            <ReportFoundView
+              onNavigate={handleNavigate}
+              onItemAdded={handleAddItem}
+              userProfile={userProfile}
+              activeRole={activeRole}
+            />
+          )}
 
-        {currentView === 'activity' && (
+        {effectiveView === 'activity' && activeRole === 'mahasiswa' && (
           <ActivityView
             onNavigate={handleNavigate}
             foundItems={foundItems}
@@ -442,27 +520,17 @@ export default function App() {
           />
         )}
 
-        {currentView === 'profile' && (
+        {effectiveView === 'profile' && activeRole === 'mahasiswa' && (
           <ProfileView
             userProfile={userProfile}
             onUpdateProfile={setUserProfile}
             foundItems={foundItems}
             onNavigate={handleNavigate}
+            onLogout={handleLogout}
           />
         )}
 
-        {currentView === 'auth' && (
-          <AuthView
-            onNavigate={handleNavigate}
-            userProfile={userProfile}
-            onUpdateProfile={setUserProfile}
-            onLoginSuccess={(role) => {
-              setActiveRole(role);
-            }}
-          />
-        )}
-
-        {currentView === 'coordinator' && (
+        {effectiveView === 'coordinator' && activeRole === 'koordinator' && (
           <CoordinatorDashboardView
             foundItems={foundItems}
             lostReports={lostReports}
@@ -473,7 +541,7 @@ export default function App() {
           />
         )}
 
-        {currentView === 'side-by-side' && (
+        {effectiveView === 'side-by-side' && activeRole === 'koordinator' && (
           <SideBySideView
             item={currentItem}
             onNavigate={handleNavigate}
@@ -483,7 +551,7 @@ export default function App() {
           />
         )}
 
-        {currentView === 'bast' && (
+        {effectiveView === 'bast' && activeRole === 'koordinator' && (
           <BastHandoverView
             item={currentItem}
             foundItems={foundItems}
@@ -494,7 +562,7 @@ export default function App() {
           />
         )}
 
-        {currentView === 'admin' && (
+        {effectiveView === 'admin' && activeRole === 'admin' && (
           <AdminAnalyticsView
             foundItems={foundItems}
             lostReports={lostReports}

@@ -6,6 +6,7 @@ interface ProfileViewProps {
   onUpdateProfile: (profile: UserProfile) => void;
   foundItems: FoundItem[];
   onNavigate: (view: string) => void;
+  onLogout: () => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -13,6 +14,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onUpdateProfile,
   foundItems,
   onNavigate,
+  onLogout,
 }) => {
   const [whatsapp, setWhatsapp] = useState(userProfile.phone);
   const [preferredPosko, setPreferredPosko] = useState(userProfile.preferredPosko);
@@ -620,7 +622,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('auth')}
+                  onClick={onLogout}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#ffdad6]/60 hover:bg-[#ffdad6] text-[#ba1a1a] rounded-xl text-[13px] font-bold transition-colors cursor-pointer border border-[#ffdad6]"
                 >
                   <span className="material-symbols-outlined text-[18px]">logout</span>

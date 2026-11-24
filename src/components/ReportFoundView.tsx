@@ -5,6 +5,7 @@ interface ReportFoundViewProps {
   onNavigate: (view: string) => void;
   onItemAdded: (newItem: FoundItem) => void;
   userProfile: UserProfile;
+  activeRole?: 'mahasiswa' | 'koordinator' | 'admin';
 }
 
 const DEFAULT_CATEGORY_IMAGES: Record<FoundItem['category'], string> = {
@@ -53,6 +54,7 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
   onNavigate,
   onItemAdded,
   userProfile,
+  activeRole = 'mahasiswa',
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
@@ -668,11 +670,11 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
         <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => onNavigate('catalog')}
+            onClick={() => onNavigate(activeRole === 'koordinator' ? 'coordinator' : 'catalog')}
             className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#e2e7ff] hover:bg-[#dae2fd] text-[#131b2e] font-bold text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-            Kembali ke Beranda
+            {activeRole === 'koordinator' ? 'Kembali ke Dashboard Posko' : 'Kembali ke Beranda'}
           </button>
 
           <button
@@ -734,11 +736,11 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
                 onClick={() => {
                   setShowSuccessModal(false);
                   resetForm();
-                  onNavigate('catalog');
+                  onNavigate(activeRole === 'koordinator' ? 'coordinator' : 'catalog');
                 }}
                 className="w-full sm:w-1/2 py-3 rounded-xl bg-[#1d4ed8] text-white font-bold text-[13px] shadow-sm hover:bg-[#1d4ed8]/90 transition-colors cursor-pointer"
               >
-                Buka Beranda Temuan
+                {activeRole === 'koordinator' ? 'Buka Dashboard Posko' : 'Buka Beranda Temuan'}
               </button>
             </div>
           </div>
