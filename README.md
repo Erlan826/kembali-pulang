@@ -4,12 +4,22 @@ Sistem Penataan, Pelaporan, Verifikasi, dan Pengambilan Barang Hilang Terintegra
 
 ---
 
-## Teknologi yang Digunakan
+## Bahasa Pemrograman & Teknologi yang Digunakan
 
-- **Bahasa Pemrograman**: TypeScript, HTML5, CSS3
-- **Framework Frontend**: React 19 + Vite
-- **Styling**: Tailwind CSS v4
-- **Penyimpanan Data Lokal**: `localStorage` browser (untuk data barang temuan, laporan kehilangan, profil pengguna, dan sesi login)
+Aplikasi ini saat ini dibangun berfokus pada sisi **Frontend (Client-Side Web App / SPA)** terlebih dahulu; pengembangan **Backend & Database server** akan ditambahkan pada tahap selanjutnya.
+
+- **Bahasa Pemrograman**:
+  - **TypeScript** (`.ts` & `.tsx` — *superset* dari JavaScript dengan sistem tipe data statis)
+  - **HTML5** dan **CSS3**
+- **Framework & Library Frontend**:
+  - **React 19** — membangun komponen antarmuka (UI) dan manajemen state
+  - **Tailwind CSS v4** — mengatur tata letak, desain visual, dan tampilan responsif
+  - **Vite** — *build tool* dan *development server* (berjalan di atas **Node.js**)
+  - **Lucide React & Material Symbols** — ikon antarmuka
+- **Penyimpanan Data Sementara**:
+  - **`localStorage` Browser** — menyimpan data barang temuan, laporan kehilangan, profil pengguna, dan sesi login secara lokal di browser.
+- **Status Backend**:
+  - *Belum menggunakan backend/database server (direncanakan untuk tahap pengembangan berikutnya).*
 
 ---
 
