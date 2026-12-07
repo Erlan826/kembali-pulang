@@ -56,8 +56,8 @@ Pastikan perangkat Anda sudah terpasang:
 Buka terminal / Command Prompt / PowerShell, lalu jalankan:
 
 ```bash
-git clone https://github.com/USERNAME/NAMA-REPO.git
-cd NAMA-REPO
+git clone https://github.com/Erlan826/kembali-pulang.git
+cd kembali-pulang
 ```
 
 *(Jika Anda mengunduh proyek dalam format `.zip` dari AI Studio, cukup ekstrak folder lalu buka terminal di dalam folder proyek tersebut.)*
