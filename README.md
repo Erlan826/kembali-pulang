@@ -26,16 +26,18 @@ Aplikasi ini saat ini dibangun berfokus pada sisi **Frontend (Client-Side Web Ap
 ## Fitur Utama
 
 1. **Dashboard Publik (Sebelum Login)**
-   - Statistik real-time jumlah barang ditemukan, laporan kehilangan aktif, proses verifikasi, barang tuntas BAST, serta sebaran kategori.
-   - Daftar barang temuan publik dengan pencarian, filter kategori, dan filter status (ciri rahasia tetap disamarkan).
+   - Statistik real-time agregat jumlah barang ditemukan, laporan kehilangan aktif, proses verifikasi, barang tuntas BAST, serta sebaran kategori (daftar detail barang hanya dapat diakses setelah login SSO).
+   - Panduan alur klaim, informasi lokasi & jam layanan Posko K3L, serta akses langsung **WhatsApp** dan **Email** Posko.
 2. **Dashboard Mahasiswa**
    - Katalog temuan lengkap, pengajuan klaim 3 lapis + unggah bukti kepemilikan, formulir Lapor Kehilangan (*Smart Match*), formulir Lapor Penemuan, pelacakan Aktivitas & Klaim, serta pengaturan Profil SSO.
 3. **Dashboard Posko**
-   - Antrean verifikasi temuan masuk, audit klaim, serta daftar laporan kehilangan mahasiswa masuk.
-   - Validasi *Side-by-Side* (setujui klaim, tolak klaim, atau minta bukti tambahan).
+   - Antrean verifikasi temuan masuk, audit klaim, serta daftar laporan kehilangan mahasiswa masuk dengan tombol kontak langsung WhatsApp & Email pelapor.
+   - Validasi *Side-by-Side* (setujui klaim, tolak klaim, atau minta bukti tambahan) beserta akses langsung ke WhatsApp & Email pengklaim.
    - Serah terima resmi **BAST Digital** dengan pindai/cari kode tiket dan tanda tangan kanvas digital.
 4. **Dashboard Admin K3L**
    - Analitik tingkat pemulihan, grafik tren bulanan, peta zona rawan kehilangan, manajemen petugas posko, dan ekspor laporan ke format `.csv`.
+5. **Akses Layanan Langsung WhatsApp & Email**
+   - Tombol akses cepat lintas halaman untuk menghubungi Posko K3L maupun pelapor/pengklaim melalui WhatsApp (`wa.me`), aplikasi Email (`mailto:`), atau Gmail Web dengan pesan otomatis sesuai konteks barang/laporan.
 
 ---
 
@@ -115,3 +117,48 @@ Klik tombol **Masuk / Daftar** di pojok kanan atas, pilih peran yang diinginkan,
 | **Admin K3L** | `k3l.pusat@kampus.ac.id` | Dashboard Admin K3L |
 
 > **Catatan**: Karena seluruh data sesi berjalan di `localStorage` browser, seluruh perubahan data (penambahan barang, laporan kehilangan, klaim, BAST) akan tetap tersimpan pada browser yang sama sampai data browser dibersihkan.
+
+---
+
+## Rekomendasi Arsitektur Backend (Tahap Pengembangan Lanjutan)
+
+Saat aplikasi siap dihubungkan ke server dan database produksi untuk menggantikan `localStorage`, berikut rekomendasi arsitektur backend yang paling sesuai dengan struktur aplikasi **Kembali Pulang**:
+
+### 1. Pilihan Stack Backend yang Disarankan
+
+- **Rekomendasi Utama (Full-Stack TypeScript & Kontrol Penuh)**:
+  - **Runtime & Framework**: **Node.js + TypeScript** dengan **Express** (ringan) atau **NestJS** (modular untuk skala kampus).
+  - **Database & ORM**: **PostgreSQL** + **Prisma** atau **Drizzle ORM** (ideal untuk data relasional, transaksi BAST, dan pemisahan hak akses *RBAC*).
+  - **Autentikasi**: **OAuth 2.0 / OIDC / SAML** (integrasi SSO SIAKAD kampus) + **HTTP-only Session Cookie / JWT**.
+- **Alternatif Cepat (Backend-as-a-Service / BaaS)**:
+  - **Supabase** *(PostgreSQL + Auth + Object Storage + Row-Level Security)* — cepat diintegrasikan tanpa membangun server API manual dari awal.
+  - **Firebase** *(Firestore + Firebase Auth + Cloud Storage)* — cocok untuk sinkronisasi status klaim secara *real-time*.
+
+### 2. Rancangan Entitas Database Utama
+
+Menyesuaikan model data yang sudah ada di frontend (`FoundItem`, `LostReport`, `UserProfile`):
+
+| Tabel / Koleksi | Fungsi Utama |
+| :--- | :--- |
+| `users` | Data akun SSO (`sso_id`, `nim_or_nip`, `name`, `email`, `phone`, `role`: `mahasiswa \| koordinator \| admin`) |
+| `found_items` | Inventaris barang temuan posko, lokasi simpan, foto publik, dan `secret_clue_encrypted` (terenkripsi/terbatas untuk petugas) |
+| `lost_reports` | Laporan kehilangan mahasiswa, ciri rahasia pelapor, kontak WA/Email, serta status pencocokan (`menunggu \| cocok \| selesai`) |
+| `claims` | Pengajuan klaim 3 lapis oleh mahasiswa, berkas bukti kepemilikan, skor kecocokan, dan catatan auditor posko |
+| `bast_handovers` | Arsip resmi Berita Acara Serah Terima (`bast_number`, `pickup_code`, tanda tangan digital, waktu serah terima, petugas) |
+| `audit_logs` | Jejak aktivitas verifikasi, perubahan status barang, dan ekspor data untuk Admin K3L |
+
+### 3. Rancangan Endpoint API Utama (REST)
+
+- `GET /api/public/stats` — statistik agregat real-time untuk Dashboard Publik (tanpa mengekspos daftar item).
+- `POST /api/auth/sso` & `POST /api/auth/logout` — autentikasi SSO dan pengelolaan sesi per peran.
+- `GET /api/found-items` & `POST /api/found-items` — daftar barang (khusus terautentikasi) dan input temuan baru.
+- `GET /api/lost-reports` & `POST /api/lost-reports` — manajemen laporan kehilangan & pencocokan *Smart Match*.
+- `POST /api/claims` & `PATCH /api/claims/:id/verify` — pengajuan klaim mahasiswa dan validasi *Side-by-Side* oleh Koordinator Posko.
+- `POST /api/bast/:itemId/complete` — penerbitan nomor BAST resmi dan penyelesaian serah terima barang.
+
+### 4. Layanan Pendukung (Media & Notifikasi Otomatis)
+
+- **Penyimpanan Foto Barang & Bukti Klaim**: **Supabase Storage**, **Cloudflare R2**, atau **AWS S3** (simpan URL file di database, bukan binary gambar).
+- **Email Otomatis (Tiket & Salinan BAST)**: **Nodemailer** (SMTP server kampus) atau **Resend**.
+- **WhatsApp Bot Otomatis**: **WhatsApp Business Cloud API (Meta)** atau gateway WhatsApp untuk mengirim pembaruan status otomatis melengkapi tautan langsung `wa.me` yang sudah tersedia di website.
+

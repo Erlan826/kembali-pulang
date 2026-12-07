@@ -1,21 +1,25 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { FoundItem, LostReport } from '../data/mockData';
+import {
+  DEFAULT_POSKO_CONTACT,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface PublicDashboardViewProps {
   foundItems: FoundItem[];
   lostReports: LostReport[];
   onGoToLogin: () => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
   foundItems,
   lostReports,
   onGoToLogin,
+  onOpenContact,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'ready' | 'process' | 'done'>('all');
-
   const liveStats = useMemo(() => {
     const totalFound = foundItems.length;
     const readyToClaim = foundItems.filter(
@@ -46,29 +50,8 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
     };
   }, [foundItems, lostReports]);
 
-  const publicItems = useMemo(() => {
-    return foundItems.filter((item) => {
-      if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
-      if (statusFilter === 'ready' && item.status !== 'diverifikasi' && item.status !== 'dilaporkan') {
-        return false;
-      }
-      if (statusFilter === 'process' && item.status !== 'dalam_klaim' && item.status !== 'siap_ambil') {
-        return false;
-      }
-      if (statusFilter === 'done' && item.status !== 'selesai') {
-        return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const hay = `${item.title} ${item.location} ${item.categoryLabel} ${item.id}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [foundItems, categoryFilter, statusFilter, searchQuery]);
-
-  const scrollToCatalog = () => {
-    const el = document.getElementById('public-catalog-preview');
+  const scrollToFlow = () => {
+    const el = document.getElementById('public-posko-flow');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -91,7 +74,7 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
               </h1>
 
               <p className="text-[14px] sm:text-[15px] text-[#45474c] leading-relaxed max-w-2xl">
-                Pantau jumlah barang temuan, status pengembalian, dan daftar inventaris posko secara terbuka. Ciri rahasia tetap disamarkan dan pengajuan klaim dilakukan setelah masuk sesuai peran akun Anda.
+                Pantau statistik jumlah barang temuan, laporan kehilangan, dan status pengembalian secara terbuka. Daftar barang dan pengajuan klaim hanya dapat diakses setelah masuk menggunakan akun SSO kampus Anda.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -105,13 +88,13 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={scrollToCatalog}
+                  onClick={scrollToFlow}
                   className="px-4 py-2.5 rounded-xl bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#091426] font-bold text-[13.5px] border border-[#dae2fd] transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[18px] text-[#1d4ed8]">
-                    inventory_2
+                    location_on
                   </span>
-                  <span>Lihat Daftar Temuan</span>
+                  <span>Alur &amp; Lokasi Posko</span>
                 </button>
               </div>
             </div>
@@ -122,9 +105,9 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
                   <span className="material-symbols-outlined text-[18px]">lock_reset</span>
                 </div>
                 <div>
-                  <h2 className="text-[13px] font-bold text-[#091426]">Ciri Rahasia Terenkripsi</h2>
+                  <h2 className="text-[13px] font-bold text-[#091426]">Privasi Data Terjaga</h2>
                   <p className="text-[11.5px] text-[#45474c]">
-                    Ciri unik disembunyikan dari publik demi keamanan hak milik.
+                    Detail barang dan ciri rahasia hanya dibuka untuk civitas terautentikasi.
                   </p>
                 </div>
               </div>
@@ -269,183 +252,8 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
           )}
         </section>
 
-        {/* Public Read-Only Catalog Section */}
-        <section id="public-catalog-preview" className="scroll-mt-24">
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#eaedff] shadow-sm space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-extrabold text-[#091426]">
-                  Daftar Publik Barang Temuan Posko
-                </h2>
-                <p className="text-[13px] text-[#45474c]">
-                  Periksa apakah barang Anda sudah diamankan petugas posko. Masuk / daftar akun untuk mengajukan klaim kepemilikan.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-3 text-[#45474c] text-[18px] pointer-events-none">
-                    search
-                  </span>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari nama barang / lokasi..."
-                    className="pl-9 pr-4 py-2 rounded-xl bg-[#f2f3ff] border border-[#eaedff] text-[13px] text-[#091426] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]"
-                  />
-                </div>
-
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl bg-[#f2f3ff] border border-[#eaedff] text-[13px] font-semibold text-[#091426] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] cursor-pointer"
-                >
-                  <option value="all">Semua Kategori</option>
-                  <option value="elektronik">Elektronik</option>
-                  <option value="identitas">Dompet &amp; Kartu</option>
-                  <option value="kunci">Kunci &amp; Akses</option>
-                  <option value="buku">Buku &amp; Tas</option>
-                  <option value="aksesoris">Aksesoris</option>
-                  <option value="lainnya">Lain-lain</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Quick Status Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#f2f3ff]">
-              <div className="flex flex-wrap items-center gap-1.5 bg-[#f2f3ff] p-1 rounded-xl text-[12px] font-bold">
-                {(
-                  [
-                    { id: 'all', label: 'Semua Status' },
-                    { id: 'ready', label: 'Siap Diklaim' },
-                    { id: 'process', label: 'Proses Klaim' },
-                    { id: 'done', label: 'Dikembalikan' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setStatusFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                      statusFilter === tab.id
-                        ? 'bg-white text-[#091426] shadow-xs'
-                        : 'text-[#45474c] hover:text-[#091426]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              <span className="text-[12px] font-semibold text-[#45474c]">
-                Menampilkan <strong>{publicItems.length}</strong> dari {foundItems.length} barang
-              </span>
-            </div>
-
-            {publicItems.length === 0 ? (
-              <div className="py-10 text-center space-y-3 bg-[#f2f3ff] rounded-xl">
-                <p className="text-[13px] text-[#45474c]">
-                  Tidak ada barang temuan yang sesuai dengan filter pencarian Anda.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setCategoryFilter('all');
-                    setStatusFilter('all');
-                  }}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#dae2fd] text-[12px] font-bold text-[#091426] hover:bg-[#eaedff] cursor-pointer"
-                >
-                  Reset Filter
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {publicItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl bg-[#faf8ff] border border-[#eaedff] overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow"
-                  >
-                    <div>
-                      <div className="relative h-44 bg-[#eaedff]">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.imageAlt}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#091426]/85 text-white font-mono text-[11px] font-bold">
-                          #{item.id}
-                        </span>
-                        <span
-                          className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${
-                            item.status === 'selesai'
-                              ? 'bg-[#6ffbbe] text-[#002113]'
-                              : item.status === 'dalam_klaim' || item.status === 'siap_ambil'
-                              ? 'bg-[#dce1ff] text-[#001551]'
-                              : 'bg-[#1d4ed8] text-white'
-                          }`}
-                        >
-                          {item.statusLabel}
-                        </span>
-                      </div>
-
-                      <div className="p-4 space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8]">
-                          {item.categoryLabel}
-                        </span>
-                        <h3 className="text-[15px] font-bold text-[#091426] leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-[12px] text-[#45474c] line-clamp-2">{item.publicDesc}</p>
-                        <div className="pt-1 space-y-1 text-[11px] text-[#45474c]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">
-                              location_on
-                            </span>
-                            <span className="truncate">{item.location}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[15px] text-[#45474c]">
-                              schedule
-                            </span>
-                            <span>{item.foundDate}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-0 space-y-2.5">
-                      <div className="px-3 py-2 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex items-center gap-2 text-[11px] font-semibold text-[#45474c]">
-                        <span className="material-symbols-outlined text-[15px] text-[#091426]">
-                          lock
-                        </span>
-                        <span>Ciri rahasia disembunyikan (SSO Only)</span>
-                      </div>
-
-                      {item.status === 'selesai' ? (
-                        <div className="w-full py-2.5 rounded-xl bg-[#eaedff] text-[#45474c] text-center text-[12px] font-bold">
-                          Telah Diserahkan ke Pemilik
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={onGoToLogin}
-                          className="w-full py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1d4ed8]/90 text-white text-[12.5px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">login</span>
-                          <span>Masuk / Daftar untuk Klaim</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
         {/* Compact Alur Layanan & Lokasi Posko Resmi */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section id="public-posko-flow" className="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
           <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-[#eaedff] shadow-sm space-y-4">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[#1d4ed8]">route</span>
@@ -458,7 +266,7 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
                 <span className="text-[11px] font-mono font-bold text-[#1d4ed8]">01 • MASUK SSO</span>
                 <p className="text-[13px] font-bold text-[#091426]">Login Akun Kampus</p>
                 <p className="text-[11.5px] text-[#45474c]">
-                  Masuk atau daftar akun SSO untuk mengajukan klaim atau lapor kehilangan.
+                  Masuk atau daftar akun SSO untuk melihat katalog temuan &amp; melapor.
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#f2f3ff] border border-[#eaedff] space-y-1">
@@ -493,13 +301,56 @@ export const PublicDashboardView: React.FC<PublicDashboardViewProps> = ({
                 Senin–Jumat (08.00–16.30 WIB) • Sabtu (09.00–13.00 WIB). Posko Gerbang Utama &amp; Sayap Barat siaga 24 jam.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onGoToLogin}
-              className="w-full py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1d4ed8]/90 text-white text-[13px] font-bold transition-colors cursor-pointer"
-            >
-              Masuk / Daftar Sekarang
-            </button>
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={buildWhatsAppUrl(
+                    DEFAULT_POSKO_CONTACT.whatsapp,
+                    'Halo Posko K3L Kembali Pulang, saya ingin menanyakan layanan barang hilang/temuan kampus.'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-2 px-3 rounded-xl bg-[#00a472] hover:bg-[#008c61] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px]">chat</span>
+                  <span>WhatsApp Posko</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    DEFAULT_POSKO_CONTACT.email,
+                    '[Kembali Pulang] Pertanyaan Layanan Posko K3L',
+                    'Halo Petugas Posko K3L,\n\nSaya ingin menanyakan layanan barang temuan/hilang kampus.\n\nTerima kasih.'
+                  )}
+                  className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 border border-white/15 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px]">mail</span>
+                  <span>Email Posko</span>
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onGoToLogin}
+                  className="flex-1 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1d4ed8]/90 text-white text-[13px] font-bold transition-colors cursor-pointer"
+                >
+                  Masuk / Daftar Sekarang
+                </button>
+                {onOpenContact && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact()}
+                    title="Tulis pesan terstruktur ke WhatsApp atau Email Posko"
+                    className="py-2.5 px-3 rounded-xl bg-white text-[#091426] hover:bg-[#e2e7ff] text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-[#1d4ed8]">
+                      edit_note
+                    </span>
+                    <span>Tulis Pesan</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       </div>

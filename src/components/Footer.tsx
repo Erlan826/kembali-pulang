@@ -1,6 +1,26 @@
 import React from 'react';
+import {
+  DEFAULT_POSKO_CONTACT,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenContact?: (ctx?: DirectContactContext) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenContact }) => {
+  const directWaUrl = buildWhatsAppUrl(
+    DEFAULT_POSKO_CONTACT.whatsapp,
+    'Halo Posko K3L Kembali Pulang, saya membutuhkan informasi terkait layanan barang temuan/hilang kampus.'
+  );
+  const directMailUrl = buildMailtoUrl(
+    DEFAULT_POSKO_CONTACT.email,
+    '[Kembali Pulang] Bantuan Layanan Temuan Kampus',
+    'Halo Tim Posko K3L,\n\nSaya ingin menanyakan informasi terkait layanan barang temuan/hilang kampus.\n\nTerima kasih.'
+  );
+
   return (
     <footer className="w-full bg-[#f2f3ff] mt-12 border-t border-[#eaedff]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -35,8 +55,40 @@ export const Footer: React.FC = () => {
             <ul className="space-y-1.5 text-[13px] text-[#45474c]">
               <li>Posko K3L Induk: ext. 119 / 021-789012</li>
               <li>Satpam Kampus Barat: ext. 112</li>
-              <li>Email: lostfound@univ.ac.id</li>
-              <li>WhatsApp Sentral: +62 811-2345-6789</li>
+              <li>
+                <a
+                  href={directMailUrl}
+                  className="inline-flex items-center gap-1.5 text-[#1d4ed8] font-semibold hover:underline"
+                >
+                  <span className="material-symbols-outlined text-[15px]">mail</span>
+                  <span>Email: {DEFAULT_POSKO_CONTACT.email}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={directWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#00a472] font-semibold hover:underline"
+                >
+                  <span className="material-symbols-outlined text-[15px]">chat</span>
+                  <span>WhatsApp Sentral: {DEFAULT_POSKO_CONTACT.whatsapp}</span>
+                </a>
+              </li>
+              {onOpenContact && (
+                <li className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#e2e7ff] text-[#091426] border border-[#dae2fd] text-[12px] font-bold transition-colors cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">
+                      support_agent
+                    </span>
+                    <span>Kirim Pesan WA / Email Posko</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

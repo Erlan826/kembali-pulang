@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { FoundItem, getInitials } from '../data/mockData';
+import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface SideBySideViewProps {
   item: FoundItem;
@@ -7,6 +9,7 @@ interface SideBySideViewProps {
   onApprove: (item: FoundItem, auditorNotes?: string) => void;
   onReject: (item: FoundItem, auditorNotes?: string) => void;
   onRequestProof: (item: FoundItem, auditorNotes?: string) => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 export const SideBySideView: React.FC<SideBySideViewProps> = ({
@@ -15,6 +18,7 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
   onApprove,
   onReject,
   onRequestProof,
+  onOpenContact,
 }) => {
   const [checkFeature, setCheckFeature] = useState(true);
   const [checkCondition, setCheckCondition] = useState(true);
@@ -32,6 +36,8 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
   const claimantName = item.claimantName || 'Ahmad Zaki Al-Farisi';
   const claimantNim = item.claimantNim || '13521098';
   const claimantMajor = item.claimantMajor || 'Teknik Informatika';
+  const claimantPhone = item.claimantPhone || '+62 812-9876-5432';
+  const claimantEmail = item.claimantEmail || `${claimantNim}@std.stei.ac.id`;
   const evidenceFiles =
     item.claimEvidenceFiles && item.claimEvidenceFiles.length > 0
       ? item.claimEvidenceFiles
@@ -309,12 +315,41 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
                     </p>
                   </div>
                 </div>
-                <button
-                  onClick={() => setSsoPreviewOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#dae2fd] text-[#091426] font-bold text-[11px] hover:bg-[#eaedff] transition-colors cursor-pointer"
-                >
-                  Detail SSO
-                </button>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <a
+                    href={buildWhatsAppUrl(
+                      claimantPhone,
+                      `Halo ${claimantName} (NIM ${claimantNim}), saya Petugas Posko K3L menghubungi terkait verifikasi klaim #${item.claimId || item.id} (${item.title}).`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Chat WhatsApp Pengklaim"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#00a472] text-white font-bold text-[11px] hover:bg-[#008c61] transition-colors inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">chat</span>
+                    <span>WA</span>
+                  </a>
+                  <a
+                    href={buildMailtoUrl(
+                      claimantEmail,
+                      `[Posko K3L] Verifikasi Klaim #${item.claimId || item.id} - ${item.title}`,
+                      `Halo ${claimantName},\n\nKami dari Koordinator Posko K3L Kembali Pulang menghubungi terkait proses verifikasi klaim #${item.claimId || item.id} untuk barang ${item.title}.\n\nMohon konfirmasi Anda.`
+                    )}
+                    title="Kirim Email Pengklaim"
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dae2fd] text-[#091426] font-bold text-[11px] hover:bg-[#eaedff] transition-colors inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[14px] text-[#1d4ed8]">
+                      mail
+                    </span>
+                    <span>Email</span>
+                  </a>
+                  <button
+                    onClick={() => setSsoPreviewOpen(true)}
+                    className="px-3 py-1.5 rounded-lg bg-[#dae2fd] text-[#091426] font-bold text-[11px] hover:bg-[#eaedff] transition-colors cursor-pointer"
+                  >
+                    Detail SSO
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -636,7 +671,7 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
               <div>
                 <span className="text-[10px] font-bold uppercase text-[#45474c] block">Kontak Resmi</span>
                 <span className="font-mono text-[12px] text-[#131b2e]">
-                  {item.claimantPhone || '+62 812-9876-5432'} • {item.claimantEmail || `${claimantNim}@std.stei.ac.id`}
+                  {claimantPhone} • {claimantEmail}
                 </span>
               </div>
               <div className="pt-1 text-[11px] font-bold text-[#00a472] flex items-center gap-1">
@@ -644,7 +679,51 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
                 Status Mahasiswa Reguler Aktif (Tervalidasi)
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <a
+                  href={buildWhatsAppUrl(
+                    claimantPhone,
+                    `Halo ${claimantName} (NIM ${claimantNim}), terkait klaim #${item.claimId || item.id} (${item.title}).`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-xl bg-[#00a472] text-white text-[12px] font-bold inline-flex items-center gap-1.5 hover:bg-[#008c61]"
+                >
+                  <span className="material-symbols-outlined text-[15px]">chat</span>
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    claimantEmail,
+                    `[Posko K3L] Klaim #${item.claimId || item.id} (${item.title})`,
+                    `Halo ${claimantName},\n\nKami menghubungi terkait klaim #${item.claimId || item.id} (${item.title}).`
+                  )}
+                  className="px-3 py-2 rounded-xl bg-[#f2f3ff] text-[#091426] border border-[#dae2fd] text-[12px] font-bold inline-flex items-center gap-1.5 hover:bg-[#e2e7ff]"
+                >
+                  <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">mail</span>
+                  <span>Email</span>
+                </a>
+                {onOpenContact && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSsoPreviewOpen(false);
+                      onOpenContact({
+                        recipientName: claimantName,
+                        recipientRole: `Pengklaim NIM ${claimantNim}`,
+                        whatsapp: claimantPhone,
+                        email: claimantEmail,
+                        referenceId: item.claimId || item.id,
+                        itemTitle: item.title,
+                      });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-[#eaedff] text-[#1d4ed8] text-[12px] font-bold cursor-pointer hover:bg-[#dae2fd]"
+                  >
+                    Tulis Pesan
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setSsoPreviewOpen(false)}

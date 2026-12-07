@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { FoundItem, UserProfile, getInitials } from '../data/mockData';
+import {
+  DEFAULT_POSKO_CONTACT,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface ProfileViewProps {
   userProfile: UserProfile;
@@ -7,6 +13,7 @@ interface ProfileViewProps {
   foundItems: FoundItem[];
   onNavigate: (view: string) => void;
   onLogout: () => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -15,6 +22,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   foundItems,
   onNavigate,
   onLogout,
+  onOpenContact,
 }) => {
   const [whatsapp, setWhatsapp] = useState(userProfile.phone);
   const [preferredPosko, setPreferredPosko] = useState(userProfile.preferredPosko);
@@ -66,12 +74,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setTimeout(() => setBotToast(null), 3000);
   };
 
-  const handleTestBot = () => {
-    setBotToast(
-      `Tes Bot Kampus terkirim ke WhatsApp ${whatsapp}: "[Kembali Pulang] Uji koneksi notifikasi Smart Match berhasil untuk NIM ${userProfile.nim}."`
-    );
-    setTimeout(() => setBotToast(null), 4500);
-  };
+  const directSelfWaUrl = buildWhatsAppUrl(
+    whatsapp,
+    `[Kembali Pulang] Uji koneksi WhatsApp akun SSO ${userProfile.name} (NIM ${userProfile.nim}).`
+  );
 
   const handlePasswordChange = (e: React.FormEvent) => {
     e.preventDefault();
@@ -300,19 +306,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <span className="material-symbols-outlined text-[18px]">chat</span>
                     </span>
                     <input
-                      className="w-full pl-10 pr-28 py-2.5 rounded-xl bg-[#f2f3ff] text-[14px] text-[#131b2e] focus:bg-white focus:ring-2 focus:ring-[#1d4ed8] border border-[#eaedff]"
+                      className="w-full pl-10 pr-36 py-2.5 rounded-xl bg-[#f2f3ff] text-[14px] text-[#131b2e] focus:bg-white focus:ring-2 focus:ring-[#1d4ed8] border border-[#eaedff]"
                       id="profileWa"
                       type="tel"
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
                     />
-                    <button
-                      type="button"
-                      onClick={handleTestBot}
-                      className="absolute right-2 px-3 py-1 rounded-lg bg-[#dae2fd] hover:bg-[#eaedff] text-[#091426] font-bold text-[11px] transition-colors cursor-pointer"
+                    <a
+                      href={directSelfWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute right-2 px-3 py-1 rounded-lg bg-[#00a472] hover:bg-[#008c61] text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1"
                     >
-                      Tes Pesan
-                    </button>
+                      <span className="material-symbols-outlined text-[13px]">open_in_new</span>
+                      <span>Buka WA</span>
+                    </a>
                   </div>
                 </div>
 
@@ -488,6 +496,53 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     />
                     <div className="w-11 h-6 bg-[#dae2fd] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1d4ed8]"></div>
                   </label>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#e2e7ff]/60 border border-[#dae2fd] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[13px] font-bold text-[#091426] block">
+                    Akses Langsung Layanan Posko K3L
+                  </span>
+                  <span className="text-[11.5px] text-[#45474c]">
+                    Hubungi WhatsApp Sentral atau Email Posko secara langsung dari profil Anda.
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={buildWhatsAppUrl(
+                      DEFAULT_POSKO_CONTACT.whatsapp,
+                      `Halo Posko K3L, saya ${userProfile.name} (NIM ${userProfile.nim}) ingin menghubungi layanan posko.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-xl bg-[#00a472] hover:bg-[#008c61] text-white text-[12px] font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">chat</span>
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    href={buildMailtoUrl(
+                      DEFAULT_POSKO_CONTACT.email,
+                      `[Kembali Pulang] Bantuan Mahasiswa NIM ${userProfile.nim}`,
+                      `Halo Petugas Posko K3L,\n\nSaya ${userProfile.name} (NIM ${userProfile.nim}) ingin menyampaikan pertanyaan terkait layanan Kembali Pulang.\n\nTerima kasih.`
+                    )}
+                    className="px-3 py-2 rounded-xl bg-white hover:bg-[#f2f3ff] text-[#091426] border border-[#dae2fd] text-[12px] font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">
+                      mail
+                    </span>
+                    <span>Email</span>
+                  </a>
+                  {onOpenContact && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenContact()}
+                      className="px-3 py-2 rounded-xl bg-[#091426] hover:bg-[#1d4ed8] text-white text-[12px] font-bold cursor-pointer"
+                    >
+                      Pilih Posko
+                    </button>
+                  )}
                 </div>
               </div>
             </section>

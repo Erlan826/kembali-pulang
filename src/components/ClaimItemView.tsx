@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { FoundItem, UserProfile } from '../data/mockData';
+import {
+  DEFAULT_POSKO_CONTACT,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface ClaimItemViewProps {
   item: FoundItem;
@@ -14,6 +20,7 @@ interface ClaimItemViewProps {
     evidenceFiles: string[];
     claimId: string;
   }) => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 interface AttachedFile {
@@ -33,6 +40,7 @@ export const ClaimItemView: React.FC<ClaimItemViewProps> = ({
   userProfile,
   onNavigate,
   onSubmitClaim,
+  onOpenContact,
 }) => {
   const [secretClue, setSecretClue] = useState('');
   const [pickupMethod, setPickupMethod] = useState<'direct' | 'proxy'>('direct');
@@ -247,6 +255,60 @@ export const ClaimItemView: React.FC<ClaimItemViewProps> = ({
                 <span className="text-[11px] text-[#45474c]">Validasi KTM asli + tanda tangan BAST.</span>
               </div>
             </div>
+          </div>
+
+          {/* Direct WhatsApp / Email Assistance Card */}
+          <div className="bg-white rounded-2xl shadow-sm border border-[#eaedff] p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-[#00a472]">
+                support_agent
+              </span>
+              <span className="text-[13px] font-bold text-[#091426]">
+                Konsultasi Klaim via WA / Email
+              </span>
+            </div>
+            <p className="text-[11.5px] text-[#45474c] leading-relaxed">
+              Perlu konfirmasi jadwal loket atau bukti tambahan untuk barang <strong>#{item.id}</strong>? Hubungi petugas langsung.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href={buildWhatsAppUrl(
+                  DEFAULT_POSKO_CONTACT.whatsapp,
+                  `Halo Petugas Posko K3L, saya ${userProfile.name} (NIM ${userProfile.nim}) ingin berkonsultasi terkait klaim barang #${item.id} (${item.title}).`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2 px-3 rounded-xl bg-[#00a472] hover:bg-[#008c61] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px]">chat</span>
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={buildMailtoUrl(
+                  DEFAULT_POSKO_CONTACT.email,
+                  `[Kembali Pulang] Konsultasi Klaim #${item.id} - ${item.title}`,
+                  `Halo Petugas Posko K3L,\n\nSaya ${userProfile.name} (NIM ${userProfile.nim}) ingin mengonfirmasi pengajuan klaim untuk barang #${item.id} (${item.title}).\n\nTerima kasih.`
+                )}
+                className="py-2 px-3 rounded-xl bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#091426] border border-[#dae2fd] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">mail</span>
+                <span>Email</span>
+              </a>
+            </div>
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenContact({
+                    referenceId: item.id,
+                    itemTitle: item.title,
+                  })
+                }
+                className="w-full py-1.5 text-[11.5px] font-bold text-[#1d4ed8] hover:underline cursor-pointer"
+              >
+                Sesuaikan Pesan &amp; Pilih Posko Lain →
+              </button>
+            )}
           </div>
         </aside>
 

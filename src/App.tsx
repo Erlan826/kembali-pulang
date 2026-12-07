@@ -13,6 +13,7 @@ import { CoordinatorDashboardView } from './components/CoordinatorDashboardView'
 import { SideBySideView } from './components/SideBySideView';
 import { BastHandoverView } from './components/BastHandoverView';
 import { AdminAnalyticsView } from './components/AdminAnalyticsView';
+import { DirectContactModal, DirectContactContext } from './components/DirectContactModal';
 import {
   INITIAL_FOUND_ITEMS,
   INITIAL_LOST_REPORTS,
@@ -114,6 +115,13 @@ export default function App() {
   const [userProfile, setUserProfile] = useState<UserProfile>(() =>
     loadObjectFromStorage<UserProfile>(USER_PROFILE_STORAGE_KEY, INITIAL_USER_PROFILE)
   );
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactContext, setContactContext] = useState<DirectContactContext | null>(null);
+
+  const openDirectContact = (ctx?: DirectContactContext) => {
+    setContactContext(ctx ?? null);
+    setContactModalOpen(true);
+  };
 
   useEffect(() => {
     try {
@@ -461,6 +469,7 @@ export default function App() {
             foundItems={foundItems}
             lostReports={lostReports}
             onGoToLogin={() => handleNavigate('auth')}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -487,6 +496,7 @@ export default function App() {
             userProfile={userProfile}
             onNavigate={handleNavigate}
             onSubmitClaim={handleClaimSubmit}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -517,6 +527,7 @@ export default function App() {
             lostReports={lostReports}
             onCancelLostReport={handleCancelLostReport}
             onSubmitQuickClaim={handleQuickClaim}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -527,6 +538,7 @@ export default function App() {
             foundItems={foundItems}
             onNavigate={handleNavigate}
             onLogout={handleLogout}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -538,6 +550,7 @@ export default function App() {
             onApproveClaim={handleApproveClaim}
             onVerifyIntake={handleVerifyIntake}
             onUpdateLostReportStatus={handleUpdateLostReportStatus}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -548,6 +561,7 @@ export default function App() {
             onApprove={handleApproveClaim}
             onReject={handleRejectClaim}
             onRequestProof={handleRequestProof}
+            onOpenContact={openDirectContact}
           />
         )}
 
@@ -572,7 +586,39 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer onOpenContact={openDirectContact} />
+
+      {/* Floating Direct Service Launcher (WhatsApp & Email) */}
+      <button
+        type="button"
+        onClick={() => openDirectContact()}
+        aria-label="Akses Layanan WhatsApp dan Email Posko"
+        className={`fixed left-5 z-40 print:hidden px-4 py-2.5 rounded-full bg-[#091426] hover:bg-[#1d4ed8] text-white shadow-xl border border-white/15 flex items-center gap-2.5 text-[12.5px] font-bold transition-all cursor-pointer active:scale-95 ${
+          effectiveView === 'side-by-side' ? 'bottom-20' : 'bottom-5'
+        }`}
+      >
+        <span className="w-2.5 h-2.5 rounded-full bg-[#6ffbbe] animate-pulse" />
+        <span className="material-symbols-outlined text-[18px] text-[#6ffbbe]">support_agent</span>
+        <span className="hidden sm:inline">Layanan WA &amp; Email</span>
+        <span className="sm:hidden">WA / Email</span>
+      </button>
+
+      {/* Global Direct WhatsApp & Email Service Modal */}
+      <DirectContactModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        context={contactContext}
+        senderName={
+          authSession.isAuthenticated && activeRole === 'mahasiswa'
+            ? userProfile.name
+            : undefined
+        }
+        senderNim={
+          authSession.isAuthenticated && activeRole === 'mahasiswa'
+            ? userProfile.nim
+            : undefined
+        }
+      />
     </div>
   );
 }

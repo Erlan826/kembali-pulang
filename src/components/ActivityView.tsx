@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { FoundItem, LostReport } from '../data/mockData';
+import {
+  DEFAULT_POSKO_CONTACT,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface ActivityViewProps {
   onNavigate: (view: string, itemId?: string) => void;
@@ -7,6 +13,7 @@ interface ActivityViewProps {
   lostReports: LostReport[];
   onCancelLostReport: (id: string) => void;
   onSubmitQuickClaim?: (itemId: string, secretAnswer: string) => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 export const ActivityView: React.FC<ActivityViewProps> = ({
@@ -15,6 +22,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
   lostReports,
   onCancelLostReport,
   onSubmitQuickClaim,
+  onOpenContact,
 }) => {
   const [activeTab, setActiveTab] = useState<'laporan' | 'klaim' | 'riwayat'>('laporan');
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
@@ -314,15 +322,24 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
               </div>
 
               <button
-                onClick={() =>
-                  triggerToast(
-                    'Kontak Posko K3L Perpustakaan Pusat',
-                    'Ekstensi internal 119 atau WhatsApp Sentral +62 811-2345-6789.'
-                  )
-                }
-                className="px-4 py-2 bg-white text-[#131b2e] font-bold text-[12px] rounded-xl hover:bg-[#f2f3ff] shadow-xs border border-[#eaedff] transition-colors whitespace-nowrap cursor-pointer"
+                type="button"
+                onClick={() => {
+                  if (onOpenContact) {
+                    onOpenContact({
+                      referenceId: '#REP-2024-8891',
+                      itemTitle: 'iPad Air 5 Starlight + Apple Pencil Gen 2',
+                    });
+                  } else {
+                    triggerToast(
+                      'Kontak Posko K3L Perpustakaan Pusat',
+                      'Ekstensi internal 119 atau WhatsApp Sentral +62 811-2345-6789.'
+                    );
+                  }
+                }}
+                className="px-4 py-2 bg-white text-[#131b2e] font-bold text-[12px] rounded-xl hover:bg-[#f2f3ff] shadow-xs border border-[#eaedff] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
               >
-                Hubungi Petugas Posko
+                <span className="material-symbols-outlined text-[16px] text-[#00a472]">chat</span>
+                <span>Hubungi Posko (WA / Email)</span>
               </button>
             </div>
           </div>
@@ -620,6 +637,31 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
               <p className="text-[#45474c] leading-relaxed">
                 Lantai 1 Sayap Selatan, Gedung Kristal. Siapkan identitas KTP/KTM asli untuk pencocokan barcode.
               </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href={buildWhatsAppUrl(
+                  DEFAULT_POSKO_CONTACT.whatsapp,
+                  'Halo Posko Loket 1 Perpustakaan Pusat, saya ingin mengonfirmasi pengambilan/status barang saya.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2 px-3 rounded-xl bg-[#00a472] hover:bg-[#008c61] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px]">chat</span>
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={buildMailtoUrl(
+                  DEFAULT_POSKO_CONTACT.email,
+                  '[Kembali Pulang] Konfirmasi Posko Loket 1',
+                  'Halo Petugas Loket 1 Posko K3L,\n\nSaya ingin menanyakan status/pengambilan barang saya.\n\nTerima kasih.'
+                )}
+                className="py-2 px-3 rounded-xl bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#091426] border border-[#dae2fd] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">mail</span>
+                <span>Email</span>
+              </a>
             </div>
           </div>
         </div>

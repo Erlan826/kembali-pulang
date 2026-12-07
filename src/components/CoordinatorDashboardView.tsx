@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FoundItem, LostReport } from '../data/mockData';
+import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/contactService';
+import { DirectContactContext } from './DirectContactModal';
 
 interface CoordinatorDashboardViewProps {
   foundItems: FoundItem[];
@@ -12,6 +14,7 @@ interface CoordinatorDashboardViewProps {
     status: LostReport['status'],
     matchedItemId?: string
   ) => void;
+  onOpenContact?: (ctx?: DirectContactContext) => void;
 }
 
 export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> = ({
@@ -20,6 +23,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
   onNavigate,
   onVerifyIntake,
   onUpdateLostReportStatus,
+  onOpenContact,
 }) => {
   const [filterType, setFilterType] = useState<'all' | 'claim' | 'found' | 'lost'>('all');
   const [broadcastSent, setBroadcastSent] = useState<Record<string, boolean>>({});
@@ -344,16 +348,54 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                               {report.storageOrNote || 'Menunggu pencocokan barang masuk'}
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
-                              <button
-                                onClick={() =>
-                                  showToast(
-                                    `Notifikasi status laporan ${report.id} dikirim via Bot WhatsApp ke ${report.contactWa}.`
-                                  )
-                                }
-                                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dae2fd] text-[#091426] hover:bg-[#eaedff] text-[11px] font-bold cursor-pointer"
+                              <a
+                                href={buildWhatsAppUrl(
+                                  report.contactWa,
+                                  `Halo pelapor laporan ${report.id} (${report.title}), ini Petugas Posko K3L Kembali Pulang terkait pembaruan status pencarian barang Anda.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#00a472] text-white hover:bg-[#008c61] text-[11px] font-bold inline-flex items-center gap-1"
                               >
-                                Hubungi WA
-                              </button>
+                                <span className="material-symbols-outlined text-[14px]">chat</span>
+                                <span>WhatsApp</span>
+                              </a>
+                              <a
+                                href={buildMailtoUrl(
+                                  report.contactEmail,
+                                  `[Posko K3L Kembali Pulang] Pembaruan Laporan ${report.id}`,
+                                  `Halo,\n\nKami dari Petugas Posko K3L Kembali Pulang menghubungi terkait laporan kehilangan ${report.id} (${report.title}).\n\nSilakan membalas email ini atau datang ke Loket Posko K3L.\n\nTerima kasih.`
+                                )}
+                                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dae2fd] text-[#091426] hover:bg-[#eaedff] text-[11px] font-bold inline-flex items-center gap-1"
+                              >
+                                <span className="material-symbols-outlined text-[14px] text-[#1d4ed8]">
+                                  mail
+                                </span>
+                                <span>Email</span>
+                              </a>
+                              {onOpenContact && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onOpenContact({
+                                      recipientName: `Pelapor ${report.id}`,
+                                      recipientRole: `Laporan Kehilangan: ${report.title}`,
+                                      whatsapp: report.contactWa,
+                                      email: report.contactEmail,
+                                      referenceId: report.id,
+                                      itemTitle: report.title,
+                                      presetSubject: `[Posko K3L] Pembaruan Laporan ${report.id} (${report.title})`,
+                                      presetMessage: `Halo pelapor laporan ${report.id} (${report.title}),\n\nKami dari Petugas Posko K3L Kembali Pulang ingin menginformasikan pembaruan status barang Anda.\n\nSilakan konfirmasi apabila siap datang ke posko.`,
+                                    })
+                                  }
+                                  title="Tulis pesan khusus ke pelapor"
+                                  className="px-2 py-1.5 rounded-lg bg-[#f2f3ff] border border-[#dae2fd] text-[#1d4ed8] hover:bg-[#e2e7ff] text-[11px] font-bold cursor-pointer inline-flex items-center"
+                                >
+                                  <span className="material-symbols-outlined text-[14px]">
+                                    edit_note
+                                  </span>
+                                </button>
+                              )}
                               {report.status === 'menunggu' && (
                                 <button
                                   onClick={() => {
@@ -593,6 +635,33 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                             </div>
 
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              <a
+                                href={buildWhatsAppUrl(
+                                  report.contactWa,
+                                  `Halo pelapor ${report.id} (${report.title}), ini Petugas Posko K3L terkait laporan kehilangan Anda.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Hubungi Pelapor via WhatsApp"
+                                className="px-2 py-1 rounded-lg bg-[#00a472] text-white text-[11px] font-bold hover:bg-[#008c61] inline-flex items-center gap-1"
+                              >
+                                <span className="material-symbols-outlined text-[13px]">chat</span>
+                                <span>WA</span>
+                              </a>
+                              <a
+                                href={buildMailtoUrl(
+                                  report.contactEmail,
+                                  `[Posko K3L] Info Laporan ${report.id}`,
+                                  `Halo,\n\nTerkait laporan ${report.id} (${report.title}), mohon konfirmasi Anda.\n\nTerima kasih.`
+                                )}
+                                title="Kirim Email ke Pelapor"
+                                className="px-2 py-1 rounded-lg bg-white border border-[#dae2fd] text-[#091426] text-[11px] font-bold hover:bg-[#eaedff] inline-flex items-center gap-1"
+                              >
+                                <span className="material-symbols-outlined text-[13px] text-[#1d4ed8]">
+                                  mail
+                                </span>
+                                <span>Email</span>
+                              </a>
                               {report.status === 'menunggu' && (
                                 <button
                                   onClick={() => {
