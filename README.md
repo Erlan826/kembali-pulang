@@ -1,164 +1,123 @@
 # Kembali Pulang — Layanan Temuan Kampus
 
-Sistem Penataan, Pelaporan, Verifikasi, dan Pengambilan Barang Hilang Terintegrasi Universitas berbasis SSO dengan pemisahan peran untuk **Publik**, **Mahasiswa**, **Petugas Posko**, dan **Admin K3L**.
+Sistem Penataan, Pelaporan, Verifikasi, dan Pengambilan Barang Hilang Terintegrasi Universitas dengan pemisahan peran untuk **Publik**, **Mahasiswa**, **Koordinator Posko**, dan **Admin K3L**.
+
+Repository ini berisi **3 varian** yang dapat dipilih sesuai kebutuhan:
+
+| Folder | Stack | Keterangan |
+| :--- | :--- | :--- |
+| **`/` (root)** | **React 19 + TypeScript + Vite + Tailwind CSS v4** | Aplikasi utama (SPA, penyimpanan lokal `localStorage`) — siap build ke `dist/` termasuk untuk subfolder XAMPP |
+| **`laravel-blade/`** | **Laravel 11 (Blade + Tailwind CSS + MySQL)** | Versi backend & Blade siap salin ke proyek Laravel + XAMPP |
+| **`php-version/`** | **PHP 8 Native + PDO MySQL/MariaDB** | Versi PHP mandiri siap letakkan di `htdocs/` tanpa Composer/Node |
 
 ---
 
-## Bahasa Pemrograman & Teknologi yang Digunakan
+## Teknologi Aplikasi Utama (React / Vite)
 
-Aplikasi ini saat ini dibangun berfokus pada sisi **Frontend (Client-Side Web App / SPA)** terlebih dahulu; pengembangan **Backend & Database server** akan ditambahkan pada tahap selanjutnya.
-
-- **Bahasa Pemrograman**:
-  - **TypeScript** (`.ts` & `.tsx` — *superset* dari JavaScript dengan sistem tipe data statis)
-  - **HTML5** dan **CSS3**
-- **Framework & Library Frontend**:
-  - **React 19** — membangun komponen antarmuka (UI) dan manajemen state
-  - **Tailwind CSS v4** — mengatur tata letak, desain visual, dan tampilan responsif
-  - **Vite** — *build tool* dan *development server* (berjalan di atas **Node.js**)
+- **Bahasa**: TypeScript (`.ts` / `.tsx`), HTML5, CSS3
+- **Framework & Library**:
+  - **React 19** — antarmuka berbasis komponen dan manajemen state
+  - **Tailwind CSS v4** — tata letak, sistem warna, dan desain responsif
+  - **Vite** — *development server* & *build tool* (`base: './'` agar aman dijalankan di subfolder server seperti XAMPP)
+  - **jsQR** — pemindaian kode QR langsung dari kamera perangkat maupun unggahan gambar
   - **Lucide React & Material Symbols** — ikon antarmuka
-- **Penyimpanan Data Sementara**:
-  - **`localStorage` Browser** — menyimpan data barang temuan, laporan kehilangan, profil pengguna, dan sesi login secara lokal di browser.
-- **Status Backend**:
-  - *Belum menggunakan backend/database server (direncanakan untuk tahap pengembangan berikutnya).*
+- **Penyimpanan Data (Mode Pratinjau SPA)**: `localStorage` browser (tidak memerlukan database eksternal untuk mencoba fitur).
 
 ---
 
 ## Fitur Utama
 
 1. **Dashboard Publik (Sebelum Login)**
-   - Statistik real-time agregat jumlah barang ditemukan, laporan kehilangan aktif, proses verifikasi, barang tuntas BAST, serta sebaran kategori (daftar detail barang hanya dapat diakses setelah login SSO).
-   - Panduan alur klaim, informasi lokasi & jam layanan Posko K3L, serta akses langsung **WhatsApp** dan **Email** Posko.
+   - Statistik agregat real-time barang ditemukan, laporan kehilangan aktif, proses verifikasi, barang selesai diserahkan, serta sebaran kategori.
+   - Panduan alur klaim, lokasi & jam layanan Posko K3L, serta tombol langsung **WhatsApp** dan **Email** Posko.
 2. **Dashboard Mahasiswa**
-   - Katalog temuan lengkap, pengajuan klaim 3 lapis + unggah bukti kepemilikan, formulir Lapor Kehilangan (*Smart Match*), formulir Lapor Penemuan, pelacakan Aktivitas & Klaim, serta pengaturan Profil SSO.
-3. **Dashboard Posko**
-   - Antrean verifikasi temuan masuk, audit klaim, serta daftar laporan kehilangan mahasiswa masuk dengan tombol kontak langsung WhatsApp & Email pelapor.
-   - Validasi *Side-by-Side* (setujui klaim, tolak klaim, atau minta bukti tambahan) beserta akses langsung ke WhatsApp & Email pengklaim.
-   - Serah terima resmi **BAST Digital** dengan pindai/cari kode tiket dan tanda tangan kanvas digital.
+   - Katalog barang temuan lengkap dan pengajuan klaim terverifikasi dengan ciri rahasia.
+   - Formulir **Lapor Kehilangan** terhubung langsung ke halaman **Kecocokan Posko** (*Smart Match*).
+   - Formulir **Lapor Penemuan** untuk warga kampus.
+   - Halaman **Aktivitas & Klaim** yang ringkas dengan pelacak progres 5 langkah untuk klaim aktif serta tab **Laporan**, **Klaim**, dan **Selesai**.
+3. **Dashboard Posko (Koordinator)**
+   - Antrean verifikasi temuan masuk dan perbandingan ciri rahasia *Side-by-Side* antara catatan posko dan jawaban pengklaim.
+   - Halaman **Serah Terima & Berita Acara** dengan **pemindai QR kamera aktif** (plus unggah gambar QR dan opsi simulasi cepat), daftar periksa loket, tanda tangan digital dua pihak, serta cetak **Berita Acara Penyerahan (BAP)** ukuran A4.
 4. **Dashboard Admin K3L**
-   - Analitik tingkat pemulihan, grafik tren bulanan, peta zona rawan kehilangan, manajemen petugas posko, dan ekspor laporan ke format `.csv`.
-5. **Akses Layanan Langsung WhatsApp & Email**
-   - Tombol akses cepat lintas halaman untuk menghubungi Posko K3L maupun pelapor/pengklaim melalui WhatsApp (`wa.me`), aplikasi Email (`mailto:`), atau Gmail Web dengan pesan otomatis sesuai konteks barang/laporan.
+   - Ringkasan KPI, arsip dokumen Berita Acara Penyerahan, pengelolaan operasional, dan ekspor laporan ke format **CSV**.
+5. **Akses Kontak Cepat WhatsApp & Email**
+   - Tautan langsung (`wa.me` dan `mailto:`) dengan draf pesan otomatis sesuai konteks barang atau laporan.
 
 ---
 
-## Prasyarat Menjalankan di Lokal
+## Cara Menjalankan di Komputer Lokal
 
-Pastikan perangkat Anda sudah terpasang:
-1. **Node.js** versi `18+` (disarankan **Node.js v20 LTS** atau **v22 LTS**) — unduh di [nodejs.org](https://nodejs.org/).
-2. **npm** (otomatis terpasang bersama Node.js).
-3. **Git** — unduh di [git-scm.com](https://git-scm.com/).
+### Opsi A — Aplikasi Utama (React + Vite)
 
----
-
-## Cara Menjalankan di Komputer Lokal (Localhost)
-
-### 1. Clone Repository dari GitHub
-Buka terminal / Command Prompt / PowerShell, lalu jalankan:
+Prasyarat: **Node.js `18+`** (disarankan v20/v22 LTS), **npm**, dan **Git**.
 
 ```bash
 git clone https://github.com/Erlan826/kembali-pulang.git
 cd kembali-pulang
-```
-
-*(Jika Anda mengunduh proyek dalam format `.zip` dari AI Studio, cukup ekstrak folder lalu buka terminal di dalam folder proyek tersebut.)*
-
-### 2. Install Dependensi
-Jalankan perintah berikut untuk mengunduh semua paket yang dibutuhkan:
-
-```bash
 npm install
-```
-
-### 3. (Opsional) Siapkan File Environment
-Proyek ini dapat langsung berjalan tanpa konfigurasi API eksternal. Jika ingin menyalin template environment:
-
-```bash
-cp .env.example .env
-```
-*(Di Windows Command Prompt gunakan: `copy .env.example .env`)*
-
-### 4. Jalankan Mode Pengembangan (Development Server)
-```bash
 npm run dev
 ```
 
-Setelah berjalan, buka browser dan akses:
-```
-http://localhost:3000
-```
+Buka browser di **`http://localhost:3000`**.
+
+#### Perintah Tambahan
+| Perintah | Fungsi |
+| :--- | :--- |
+| `npm run lint` | Pengecekan tipe TypeScript (`tsc --noEmit`) |
+| `npm run build` | Membuat build produksi di folder `dist/` |
+| `npm run preview` | Pratinjau hasil build produksi secara lokal |
+| `npm run clean` | Menghapus folder hasil build `dist/` |
+
+#### Menjalankan Hasil Build (`dist/`) di XAMPP
+Konfigurasi `vite.config.ts` sudah memakai `base: './'` dan menyertakan `public/.htaccess` (otomatis tersalin ke `dist/.htaccess`) agar tampil normal di subfolder XAMPP:
+1. Jalankan `npm run build`.
+2. Salin **seluruh isi** folder `dist/` (termasuk file `.htaccess`) ke `C:\xampp\htdocs\kembali-pulang\`.
+3. Nyalakan **Apache** di XAMPP, lalu buka `http://localhost/kembali-pulang/`.
 
 ---
 
-## Perintah Tambahan
-
-- **Cek tipe TypeScript (Linting)**:
-  ```bash
-  npm run lint
-  ```
-- **Build versi produksi**:
-  ```bash
-  npm run build
-  ```
-- **Pratinjau hasil build produksi**:
-  ```bash
-  npm run preview
-  ```
+### Opsi B — Versi Laravel Blade + MySQL (XAMPP)
+Panduan lengkap tersedia di **[`laravel-blade/README.md`](./laravel-blade/README.md)**. Ringkasnya:
+1. Nyalakan **Apache** dan **MySQL** di XAMPP, buat database **`kembali_pulang`** di phpMyAdmin.
+2. Buat proyek Laravel baru (`composer create-project laravel/laravel kembali-pulang`), lalu salin isi `laravel-blade/` (`app/`, `database/`, `resources/`, `routes/`).
+3. Daftarkan alias middleware `role` di `bootstrap/app.php`, atur `.env` ke MySQL XAMPP, lalu jalankan `php artisan migrate --seed` dan `php artisan serve`.
 
 ---
 
-## Akun Demo per Peran (Halaman Masuk / Daftar)
+### Opsi C — Versi PHP Native + MySQL (XAMPP)
+Panduan lengkap tersedia di **[`php-version/README.md`](./php-version/README.md)**. Cukup salin isi `php-version/` ke `C:\xampp\htdocs\kembali-pulang\`, impor `database/schema.sql` dan `database/seed.sql` di phpMyAdmin, lalu buka `http://localhost/kembali-pulang/`.
 
-Klik tombol **Masuk / Daftar** di pojok kanan atas, pilih peran yang diinginkan, lalu tekan tombol masuk:
+---
 
-| Peran | ID / Akun Default | Halaman Tujuan |
+## Akun Demo per Peran (Versi React / `localStorage`)
+
+Pada halaman **Masuk / Daftar**, pilih peran yang diinginkan lalu masuk:
+
+| Peran | ID / Akun Demo | Halaman Tujuan |
 | :--- | :--- | :--- |
 | **Mahasiswa** | `13521098` | Dashboard Mahasiswa |
-| **Posko** | `POSKO-K3L-042` | Dashboard Posko |
+| **Koordinator Posko** | `POSKO-K3L-042` | Dashboard Posko |
 | **Admin K3L** | `k3l.pusat@kampus.ac.id` | Dashboard Admin K3L |
 
-> **Catatan**: Karena seluruh data sesi berjalan di `localStorage` browser, seluruh perubahan data (penambahan barang, laporan kehilangan, klaim, BAST) akan tetap tersimpan pada browser yang sama sampai data browser dibersihkan.
+> Pada versi React SPA, perubahan data disimpan di `localStorage` browser yang sama. Untuk penyimpanan multi-pengguna berbasis MySQL, gunakan versi **`laravel-blade/`** atau **`php-version/`**.
 
 ---
 
-## Rekomendasi Arsitektur Backend (Tahap Pengembangan Lanjutan)
+## Ringkasan Skema Database (Versi PHP & Laravel)
 
-Saat aplikasi siap dihubungkan ke server dan database produksi untuk menggantikan `localStorage`, berikut rekomendasi arsitektur backend yang paling sesuai dengan struktur aplikasi **Kembali Pulang**:
-
-### 1. Pilihan Stack Backend yang Disarankan
-
-- **Rekomendasi Utama (Full-Stack TypeScript & Kontrol Penuh)**:
-  - **Runtime & Framework**: **Node.js + TypeScript** dengan **Express** (ringan) atau **NestJS** (modular untuk skala kampus).
-  - **Database & ORM**: **PostgreSQL** + **Prisma** atau **Drizzle ORM** (ideal untuk data relasional, transaksi BAST, dan pemisahan hak akses *RBAC*).
-  - **Autentikasi**: **OAuth 2.0 / OIDC / SAML** (integrasi SSO SIAKAD kampus) + **HTTP-only Session Cookie / JWT**.
-- **Alternatif Cepat (Backend-as-a-Service / BaaS)**:
-  - **Supabase** *(PostgreSQL + Auth + Object Storage + Row-Level Security)* — cepat diintegrasikan tanpa membangun server API manual dari awal.
-  - **Firebase** *(Firestore + Firebase Auth + Cloud Storage)* — cocok untuk sinkronisasi status klaim secara *real-time*.
-
-### 2. Rancangan Entitas Database Utama
-
-Menyesuaikan model data yang sudah ada di frontend (`FoundItem`, `LostReport`, `UserProfile`):
-
-| Tabel / Koleksi | Fungsi Utama |
+| Tabel | Fungsi Utama |
 | :--- | :--- |
-| `users` | Data akun SSO (`sso_id`, `nim_or_nip`, `name`, `email`, `phone`, `role`: `mahasiswa \| koordinator \| admin`) |
-| `found_items` | Inventaris barang temuan posko, lokasi simpan, foto publik, dan `secret_clue_encrypted` (terenkripsi/terbatas untuk petugas) |
-| `lost_reports` | Laporan kehilangan mahasiswa, ciri rahasia pelapor, kontak WA/Email, serta status pencocokan (`menunggu \| cocok \| selesai`) |
-| `claims` | Pengajuan klaim 3 lapis oleh mahasiswa, berkas bukti kepemilikan, skor kecocokan, dan catatan auditor posko |
-| `bast_handovers` | Arsip resmi Berita Acara Serah Terima (`bast_number`, `pickup_code`, tanda tangan digital, waktu serah terima, petugas) |
-| `audit_logs` | Jejak aktivitas verifikasi, perubahan status barang, dan ekspor data untuk Admin K3L |
+| `users` | Akun pengguna dengan peran (`mahasiswa`, `koordinator`, `admin`) |
+| `found_items` | Inventaris barang temuan, lokasi simpan, foto publik, dan ciri rahasia khusus petugas |
+| `lost_reports` | Laporan kehilangan mahasiswa dan kontak pelapor |
+| `claims` | Pengajuan klaim, jawaban rahasia, skor kecocokan, kode tiket, dan catatan petugas |
+| `handover_records` | Arsip resmi Berita Acara Penyerahan (`bap_number`, checklist, tanda tangan digital, petugas) |
+| `notification_reads` | Status baca notifikasi pengguna (pada versi PHP native) |
 
-### 3. Rancangan Endpoint API Utama (REST)
+---
 
-- `GET /api/public/stats` — statistik agregat real-time untuk Dashboard Publik (tanpa mengekspos daftar item).
-- `POST /api/auth/sso` & `POST /api/auth/logout` — autentikasi SSO dan pengelolaan sesi per peran.
-- `GET /api/found-items` & `POST /api/found-items` — daftar barang (khusus terautentikasi) dan input temuan baru.
-- `GET /api/lost-reports` & `POST /api/lost-reports` — manajemen laporan kehilangan & pencocokan *Smart Match*.
-- `POST /api/claims` & `PATCH /api/claims/:id/verify` — pengajuan klaim mahasiswa dan validasi *Side-by-Side* oleh Koordinator Posko.
-- `POST /api/bast/:itemId/complete` — penerbitan nomor BAST resmi dan penyelesaian serah terima barang.
+## Rencana Pengembangan Lanjutan
 
-### 4. Layanan Pendukung (Media & Notifikasi Otomatis)
-
-- **Penyimpanan Foto Barang & Bukti Klaim**: **Supabase Storage**, **Cloudflare R2**, atau **AWS S3** (simpan URL file di database, bukan binary gambar).
-- **Email Otomatis (Tiket & Salinan BAST)**: **Nodemailer** (SMTP server kampus) atau **Resend**.
-- **WhatsApp Bot Otomatis**: **WhatsApp Business Cloud API (Meta)** atau gateway WhatsApp untuk mengirim pembaruan status otomatis melengkapi tautan langsung `wa.me` yang sudah tersedia di website.
-
+- Integrasi **SSO kampus (OAuth 2.0 / OIDC / SAML)** untuk autentikasi produksi.
+- Penyimpanan foto barang & bukti klaim ke **Object Storage** (S3 / R2 / Supabase Storage).
+- Notifikasi otomatis **Email** (SMTP) dan **WhatsApp Business Cloud API** untuk pembaruan status klaim dan pengiriman salinan Berita Acara Penyerahan.
