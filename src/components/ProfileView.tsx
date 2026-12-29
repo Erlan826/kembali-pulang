@@ -6,6 +6,7 @@ import {
   buildWhatsAppUrl,
 } from '../utils/contactService';
 import { DirectContactContext } from './DirectContactModal';
+import { BannerAbstractBackdrop } from './AbstractVisuals';
 
 interface ProfileViewProps {
   userProfile: UserProfile;
@@ -115,15 +116,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         {/* 1. Header Profil & Kartu Identitas SSO Kampus */}
         <section className="bg-white rounded-3xl shadow-sm border border-[#eaedff] p-6 md:p-8 flex flex-col gap-6 relative overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e2e7ff] text-[#091426] text-[12px] font-bold">
-              <span className="material-symbols-outlined text-[18px] text-[#1d4ed8]">verified_user</span>
-              <span>Mahasiswa Aktif 2026/2027 • Terverifikasi SSO SIAKAD</span>
-            </div>
-            <div className="flex items-center gap-2 font-mono text-[12px] text-[#45474c] bg-[#f2f3ff] px-3 py-1 rounded-xl">
-              <span className="w-2 h-2 rounded-full bg-[#1d4ed8] animate-pulse"></span>
-              <span>ID SSO: {userProfile.ssoId}</span>
-            </div>
+          <BannerAbstractBackdrop />
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">
+              Identitas SSO Terverifikasi
+            </span>
+            <span className="font-mono text-[12px] text-[#45474c]">
+              {userProfile.ssoId}
+            </span>
           </div>
 
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -273,21 +273,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col gap-6">
             <section className="bg-white rounded-2xl shadow-sm border border-[#eaedff] p-6 flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#091426] text-white flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-[20px]">contact_phone</span>
+                  <div className="w-9 h-9 rounded-xl bg-[#091426] text-white flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[18px]">contact_phone</span>
                   </div>
-                  <div>
-                    <h2 className="text-[16px] font-bold text-[#091426]">Kontak Validasi Serah Terima</h2>
-                    <p className="text-[12px] text-[#45474c]">
-                      Kanal resmi yang dihubungi oleh petugas posko saat barang siap diserahterimakan.
-                    </p>
-                  </div>
+                  <h2 className="text-[16px] font-bold text-[#091426]">Kontak Serah Terima</h2>
                 </div>
-                <span className="px-2.5 py-0.5 rounded bg-[#f2f3ff] text-[#45474c] text-[11px] font-bold">
-                  Wajib Aktif
-                </span>
+                <span className="text-[11px] font-bold text-[#00a472]">Aktif</span>
               </div>
 
               <form onSubmit={handleSave} className="flex flex-col gap-4">
@@ -499,15 +492,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#e2e7ff]/60 border border-[#dae2fd] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <span className="text-[13px] font-bold text-[#091426] block">
-                    Akses Langsung Layanan Posko K3L
-                  </span>
-                  <span className="text-[11.5px] text-[#45474c]">
-                    Hubungi WhatsApp Sentral atau Email Posko secara langsung dari profil Anda.
-                  </span>
-                </div>
+              <div className="p-4 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="text-[13px] font-bold text-[#091426]">
+                  Hubungi Posko K3L
+                </span>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <a
                     href={buildWhatsAppUrl(
@@ -589,10 +577,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
               </div>
 
-              {/* Riwayat Pengembalian Selesai (BAST) */}
+              {/* Riwayat Pengembalian Selesai */}
               <div className="flex flex-col gap-2 pt-2 border-t border-[#f2f3ff]">
                 <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
-                  Riwayat Pengembalian Selesai (BAST)
+                  Riwayat Pengembalian Selesai
                 </span>
                 {completedBastItems.map((bastItem) => (
                   <div
@@ -608,7 +596,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           {bastItem.title}
                         </span>
                         <span className="text-[11px] text-[#45474c] block truncate">
-                          {bastItem.bastNumber || `BAST-${bastItem.id}`} • {bastItem.bastDate || bastItem.foundDate}
+                          {bastItem.bastNumber?.replace(/BAST/gi, 'BAP') || `BAP-${bastItem.id}`} • {bastItem.bastDate || bastItem.foundDate}
                         </span>
                       </div>
                     </div>
@@ -625,7 +613,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
                     <div>
                       <span className="text-[13px] font-bold text-[#131b2e] block">MacBook Air M1 Silver</span>
-                      <span className="text-[11px] text-[#45474c]">BAST: #BAST-2024-0891 • 14 Feb 2024</span>
+                      <span className="text-[11px] text-[#45474c]">#BAP-2024-0891 • 14 Feb 2024</span>
                     </div>
                   </div>
                   <span className="px-2 py-0.5 rounded bg-[#6ffbbe] text-[#002113] text-[10px] font-extrabold uppercase">

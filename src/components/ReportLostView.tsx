@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { FoundItem, UserProfile } from '../data/mockData';
+import { BannerAbstractBackdrop } from './AbstractVisuals';
 
 interface ReportLostViewProps {
   onNavigate: (view: string) => void;
-  onOpenClaim: (item: FoundItem) => void;
+  onOpenSmartMatch: (query: { title: string; category: string }) => void;
   foundItems: FoundItem[];
   userProfile: UserProfile;
   onSubmitReport: (report: {
@@ -28,7 +29,7 @@ const LOCATION_LABELS: Record<string, string> = {
 
 export const ReportLostView: React.FC<ReportLostViewProps> = ({
   onNavigate,
-  onOpenClaim,
+  onOpenSmartMatch,
   foundItems,
   userProfile,
   onSubmitReport,
@@ -53,7 +54,7 @@ export const ReportLostView: React.FC<ReportLostViewProps> = ({
     .split(/\s+/)
     .filter((w) => w.length >= 3);
 
-  const suggestedMatches = foundItems
+  const matchCount = foundItems
     .filter((i) => i.status !== 'selesai')
     .filter((i) => {
       if (activeKeywords.length > 0) {
@@ -69,8 +70,7 @@ export const ReportLostView: React.FC<ReportLostViewProps> = ({
         lainnya: 'lainnya',
       };
       return i.category === categoryMap[category];
-    })
-    .slice(0, 3);
+    }).length;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,8 +92,8 @@ export const ReportLostView: React.FC<ReportLostViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
-      {/* Breadcrumb & Administrative Context Strip */}
+    <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+      {/* Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-1.5 text-[13px] text-[#45474c] font-semibold">
           <button
@@ -101,46 +101,65 @@ export const ReportLostView: React.FC<ReportLostViewProps> = ({
             className="hover:text-[#091426] transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">home</span>
-            Portal Kampus
+            Beranda
           </button>
           <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-          <span className="text-[#131b2e] font-bold">Lapor Kehilangan Barang</span>
+          <span className="text-[#131b2e] font-bold">Lapor Kehilangan</span>
         </div>
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e2e7ff] text-[#131b2e] text-[12px] font-semibold border border-[#dae2fd]">
-          <span className="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse"></span>
-          <span>Protokol Verifikasi Posko Terpadu K3L & Kemahasiswaan</span>
-        </div>
+        <span className="font-mono text-[11px] font-semibold text-[#45474c]">
+          #LPK-202410-882
+        </span>
       </div>
 
-      {/* Main Asymmetric Workspace Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Primary Loss Incident Form (7 Cols) */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
+      {/* Main Single-Column Form */}
+      <div className="flex flex-col gap-6">
           {/* Form Header Card */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#eaedff]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+          <div className="bg-white p-6 rounded-2xl border border-[#eaedff] relative overflow-hidden">
+            <BannerAbstractBackdrop />
+            <div className="relative flex items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded-full bg-[#dce1ff] text-[#001551] text-[11px] font-bold uppercase">
-                    Dokumen Resmi
-                  </span>
-                  <span className="text-[#45474c] text-[12px] font-mono">
-                    ID Tiket: #LPK-202410-882
-                  </span>
-                </div>
-                <h1 className="text-2xl font-bold text-[#091426] tracking-tight">
-                  Formulir Lapor Kehilangan Barang
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">
+                  Laporan Kehilangan
+                </span>
+                <h1 className="text-2xl font-extrabold text-[#091426] tracking-tight mt-0.5">
+                  Lapor Barang Hilang
                 </h1>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#eaedff] text-[#45474c] self-start sm:self-auto text-[12px] font-bold">
-                <span className="material-symbols-outlined text-[16px] text-[#00a472]">lock</span>
-                <span>Enkripsi Kampus Aktif</span>
+              <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#00a472]">
+                <span className="material-symbols-outlined text-[16px]">lock</span>
+                Terenkripsi
+              </span>
+            </div>
+          </div>
+
+          {/* Link Card to Standalone Smart Match / Kecocokan Posko Page */}
+          <button
+            type="button"
+            onClick={() => onOpenSmartMatch({ title, category })}
+            className="w-full p-4 rounded-2xl bg-[#f2f3ff] hover:bg-[#e2e7ff] border border-[#dae2fd] flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#eaedff] flex items-center justify-center text-[#1d4ed8] shrink-0">
+                <span className="material-symbols-outlined text-[20px]">psychology</span>
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] font-bold text-[#091426]">
+                    Kecocokan Posko (Smart Match)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#1d4ed8] text-white text-[10px] font-bold tabular-nums">
+                    {matchCount} cocok
+                  </span>
+                </div>
+                <p className="text-[12px] text-[#45474c] truncate">
+                  Buka halaman kecocokan untuk cek barang serupa sebelum mengisi formulir.
+                </p>
               </div>
             </div>
-            <p className="text-[13px] text-[#45474c] leading-relaxed">
-              Isi rincian barang Anda seakurat mungkin. Sistem <span className="font-bold text-[#091426]">Kembali Pulang</span> akan langsung memindai inventaris posko aktif dan mencocokkan laporan penemuan lapangan secara instan.
-            </p>
-          </div>
+            <span className="material-symbols-outlined text-[#1d4ed8] text-[20px] shrink-0">
+              arrow_forward
+            </span>
+          </button>
 
           {/* Interactive Form Fields */}
           <form
@@ -402,144 +421,6 @@ export const ReportLostView: React.FC<ReportLostViewProps> = ({
               </p>
             </div>
           </div>
-        </div>
-
-        {/* Right Column: Live Smart Suggestion AI Drawer / Widget (5 Cols - Sticky) */}
-        <aside className="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24">
-          {/* Live AI Drawer Header Card */}
-          <div className="bg-white p-5 rounded-2xl shadow-md border border-[#eaedff] relative overflow-hidden">
-            <div className="flex items-center justify-between mb-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dce1ff] text-[#001551] text-[11px] font-bold uppercase tracking-wider">
-                <span className="material-symbols-outlined text-[16px] text-[#1d4ed8]">psychology</span>
-                <span>Smart Match AI Kampus</span>
-              </div>
-              <div className="flex items-center gap-1 text-[11px] text-[#45474c] font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#4edea3] animate-ping"></span>
-                <span>Live (300ms Debounce)</span>
-              </div>
-            </div>
-
-            <h2 className="text-[18px] font-bold text-[#091426] mt-2">Apakah Ini Barang Anda?</h2>
-            <p className="text-[12px] text-[#45474c] mt-1">
-              Sistem memfilter database temuan secara otomatis berdasarkan kata kunci{' '}
-              <span className="font-bold text-[#1d4ed8]">
-                &quot;{title.trim() || 'Kategori Dipilih'}&quot;
-              </span>{' '}
-              di sekitar{' '}
-              <span className="font-bold text-[#1d4ed8]">{LOCATION_LABELS[location] || 'Kampus'}</span>.
-            </p>
-
-            {/* Match Counter Status Bar */}
-            <div className="mt-4 p-3 rounded-xl bg-[#e2e7ff] flex items-center justify-between border border-[#dae2fd]">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#1d4ed8] text-[20px]">
-                  filter_center_focus
-                </span>
-                <span className="text-[12px] font-bold text-[#131b2e]">
-                  {suggestedMatches.length > 0
-                    ? `Ditemukan ${suggestedMatches.length} barang serupa di posko!`
-                    : 'Belum ada kecocokan langsung di posko.'}
-                </span>
-              </div>
-              <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-white text-[#1d4ed8] font-bold shadow-xs">
-                {suggestedMatches.length > 0 ? 'Smart Match' : 'Pantau Aktif'}
-              </span>
-            </div>
-
-            {/* Matching Suggestion Item List */}
-            <div className="flex flex-col gap-3 mt-4">
-              {suggestedMatches.length === 0 ? (
-                <div className="p-4 rounded-xl bg-[#f2f3ff] border border-[#eaedff] text-center text-[12px] text-[#45474c]">
-                  Kirim laporan Anda agar sistem langsung memberi notifikasi saat ada barang serupa didaftarkan ke posko.
-                </div>
-              ) : (
-                suggestedMatches.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className={`p-3 rounded-xl border transition-all ${
-                    idx === 0
-                      ? 'bg-[#f2f3ff] border-[#1d4ed8]/30 shadow-sm'
-                      : 'bg-white border-[#eaedff]'
-                  }`}
-                >
-                  <div className="flex gap-3 items-start">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-18 h-18 rounded-lg object-cover flex-shrink-0 bg-[#eaedff]"
-                    />
-                    <div className="flex flex-col flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            idx === 0
-                              ? 'bg-[#00301e] text-[#6ffbbe]'
-                              : 'bg-[#eaedff] text-[#45474c]'
-                          }`}
-                        >
-                          {idx === 0 ? 'Cocok Tinggi (96%)' : 'Mirip (82%)'}
-                        </span>
-                        <span className="text-[11px] text-[#45474c]">1 jam lalu</span>
-                      </div>
-                      <h3 className="text-[14px] font-bold text-[#091426] truncate leading-tight">
-                        {item.title}
-                      </h3>
-                      <div className="flex items-center gap-1 text-[12px] text-[#45474c] mt-0.5">
-                        <span className="material-symbols-outlined text-[14px] text-[#1d4ed8]">place</span>
-                        <span className="truncate">{item.location}</span>
-                      </div>
-                      <div className="text-[11px] text-[#45474c] mt-0.5">
-                        Disimpan: {item.storageLocation}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Direct Claim Button */}
-                  <div className="mt-3 pt-2 border-t border-[#dae2fd]/60 flex flex-col gap-1">
-                    <button
-                      onClick={() => onOpenClaim(item)}
-                      className="w-full py-2 px-3 rounded-xl bg-[#1d4ed8] text-white text-[12px] font-bold hover:bg-[#1d4ed8]/90 transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">verified</span>
-                      <span>Cocok, Ajukan Klaim Sekarang</span>
-                    </button>
-                    <div className="text-center text-[10px] text-[#45474c]">
-                      Lewati sisa formulir & langsung ajukan bukti kepemilikan
-                    </div>
-                  </div>
-                </div>
-                ))
-              )}
-            </div>
-
-            {/* Bottom Efficiency Notification Callout */}
-            <div className="mt-4 p-3 rounded-xl bg-[#e2e7ff] flex items-start gap-2 border border-[#dae2fd]">
-              <span className="material-symbols-outlined text-[#1d4ed8] text-[18px] flex-shrink-0 mt-0.5">
-                lightbulb
-              </span>
-              <p className="text-[12px] text-[#131b2e] leading-snug">
-                <strong>Tips Efisiensi:</strong> Jika salah satu barang di atas adalah milik Anda, gunakan tombol <em>"Cocok, Ajukan Klaim"</em> agar Anda tidak perlu menunggu antrean publikasi formulir baru.
-              </p>
-            </div>
-          </div>
-
-          {/* Campus Return Statistics Widget */}
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#eaedff] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#dce1ff] flex items-center justify-center text-[#1d4ed8]">
-                <span className="material-symbols-outlined">restart_alt</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[13px] font-bold text-[#131b2e]">Tingkat Kembali Kampus</span>
-                <span className="text-[11px] text-[#45474c]">Rata-rata kembali dalam 4.2 jam</span>
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-xl font-extrabold text-[#1d4ed8]">91.4%</span>
-              <span className="block text-[11px] font-bold text-[#00a472]">Terverifikasi</span>
-            </div>
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -114,7 +114,10 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
     const newId = `INV-${new Date().getFullYear()}-${randomNum}`;
     setCreatedItemId(newId);
 
-    const displayFinder = userProfile.maskPublicName
+    const isCoordinator = activeRole === 'koordinator';
+    const displayFinder = isCoordinator
+      ? 'Bripka Sunarto (POSKO-K3L-042)'
+      : userProfile.maskPublicName
       ? `Pelapor ${getInitials(userProfile.name)} (SSO Terverifikasi)`
       : `${userProfile.name} (NIM: ${userProfile.nim})`;
 
@@ -135,21 +138,22 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
           ? 'Botol & Aksesoris'
           : 'Barang Lainnya',
       location: location.trim(),
-      storageLocation:
-        custodyOption === 'posko'
-          ? 'Posko K3L Perpustakaan Pusat (Loker Baru)'
-          : 'Dibawa Penemu (Siap Hubungi Posko)',
+      storageLocation: isCoordinator
+        ? 'Posko K3L Perpustakaan Pusat (Loker Posko)'
+        : custodyOption === 'posko'
+        ? 'Posko K3L Perpustakaan Pusat (Loker Baru)'
+        : 'Dibawa Penemu (Siap Hubungi Posko)',
       foundDate: `Hari ini • ${time} WIB`,
       rawDate: `${date}T${time}`,
       finderName: displayFinder,
-      finderRole: 'Mahasiswa / Pelapor Jujur',
+      finderRole: isCoordinator ? 'Petugas Posko K3L' : 'Mahasiswa / Pelapor Jujur',
       imageUrl: uploadedPhotoUrl || DEFAULT_CATEGORY_IMAGES[category],
       imageAlt: title.trim(),
       publicDesc: publicDesc.trim(),
       secretClueSummary: 'Ciri Rahasia Disamarkan',
       secretClueRegistered: secretClue.trim(),
-      status: 'diverifikasi',
-      statusLabel: 'Diverifikasi (Siap Diklaim)',
+      status: isCoordinator ? 'diverifikasi' : 'dilaporkan',
+      statusLabel: isCoordinator ? 'Diverifikasi (Siap Diklaim)' : 'Verifikasi Awal Posko',
     };
 
     onItemAdded(newItem);
@@ -191,13 +195,17 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
             <span className="material-symbols-outlined text-2xl">shield_person</span>
           </div>
           <div className="flex flex-col text-[12px]">
-            <span className="uppercase text-[#45474c] font-bold">Petugas Pelapor</span>
+            <span className="uppercase text-[#45474c] font-bold">
+              {activeRole === 'koordinator' ? 'Petugas Posko' : 'Pelapor'}
+            </span>
             <span className="font-bold text-[#091426]">
-              {userProfile.name.split(' ').slice(0, 2).join(' ')} (NIM: {userProfile.nim})
+              {activeRole === 'koordinator'
+                ? 'Bripka Sunarto (POSKO-K3L-042)'
+                : `${userProfile.name.split(' ').slice(0, 2).join(' ')} (NIM: ${userProfile.nim})`}
             </span>
             <span className="font-mono text-[#00a472] flex items-center gap-1 font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#4edea3]"></span>
-              SSO Terautentikasi
+              {activeRole === 'koordinator' ? 'Otoritas Posko' : 'SSO Terautentikasi'}
             </span>
           </div>
         </div>
@@ -716,7 +724,7 @@ export const ReportFoundView: React.FC<ReportFoundViewProps> = ({
                 </div>
               </div>
               <span className="font-mono text-[12px] px-2.5 py-1 bg-[#dae2fd] text-[#091426] rounded-md font-bold">
-                1352-8841
+                {createdItemId}
               </span>
             </div>
 

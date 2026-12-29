@@ -65,7 +65,7 @@ const TEMPLATES: MessageTemplate[] = [
       const refPart = ctx?.referenceId
         ? ` untuk ${ctx.itemTitle || 'barang'} (${ctx.referenceId})`
         : '';
-      return `Halo Petugas Posko K3L,\n\nSaya ${identity} berencana datang ke loket posko untuk proses verifikasi fisik dan serah terima BAST${refPart}.\n\nSaya akan membawa KTM/identitas asli. Mohon konfirmasi ketersediaan petugas loket.\n\nTerima kasih.`;
+      return `Halo Petugas Posko K3L,\n\nSaya ${identity} berencana datang ke loket posko untuk proses verifikasi fisik dan serah terima barang${refPart}.\n\nSaya akan membawa KTM/identitas asli. Mohon konfirmasi ketersediaan petugas loket.\n\nTerima kasih.`;
     },
   },
   {
@@ -131,6 +131,15 @@ export const DirectContactModal: React.FC<DirectContactModalProps> = ({
     setCopiedType(null);
   }, [isOpen, hasCustomRecipient, context, senderName, senderNim]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const activeChannel =
@@ -165,6 +174,9 @@ export const DirectContactModal: React.FC<DirectContactModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="direct-contact-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl border border-[#eaedff] flex flex-col overflow-hidden">
         {/* Header */}

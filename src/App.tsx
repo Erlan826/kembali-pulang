@@ -4,6 +4,7 @@ import { Footer } from './components/Footer';
 import { CatalogView } from './components/CatalogView';
 import { ClaimItemView } from './components/ClaimItemView';
 import { ReportLostView } from './components/ReportLostView';
+import { SmartMatchView, SmartMatchDraftQuery } from './components/SmartMatchView';
 import { ReportFoundView } from './components/ReportFoundView';
 import { ActivityView } from './components/ActivityView';
 import { ProfileView } from './components/ProfileView';
@@ -42,7 +43,16 @@ const ROLE_HOME_VIEW: Record<UserRole, string> = {
 };
 
 const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
-  mahasiswa: ['catalog', 'claim', 'report-lost', 'report-found', 'activity', 'profile', 'auth'],
+  mahasiswa: [
+    'catalog',
+    'claim',
+    'report-lost',
+    'smart-match',
+    'report-found',
+    'activity',
+    'profile',
+    'auth',
+  ],
   koordinator: ['coordinator', 'side-by-side', 'bast', 'report-found', 'auth'],
   admin: ['admin', 'auth'],
 };
@@ -117,6 +127,7 @@ export default function App() {
   );
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactContext, setContactContext] = useState<DirectContactContext | null>(null);
+  const [smartMatchQuery, setSmartMatchQuery] = useState<SmartMatchDraftQuery | null>(null);
 
   const openDirectContact = (ctx?: DirectContactContext) => {
     setContactContext(ctx ?? null);
@@ -398,9 +409,8 @@ export default function App() {
 
   const handleCompleteHandover = (item: FoundItem, bastNumber?: string) => {
     const finalBast =
-      bastNumber ||
-      item.bastNumber ||
-      `BAST/K3L-UI/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+      (bastNumber || item.bastNumber)?.replace(/BAST/gi, 'BAP') ||
+      `BAP/K3L-UI/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
     const todayStr = new Date().toLocaleDateString('id-ID', {
       day: '2-digit',
       month: 'short',
@@ -460,10 +470,12 @@ export default function App() {
         onLogout={handleLogout}
         claimCount={foundItems.filter((i) => i.status === 'dalam_klaim').length}
         userProfile={userProfile}
+        foundItems={foundItems}
+        lostReports={lostReports}
       />
 
       {/* Main Content View Switcher */}
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-20 print:pt-0">
         {effectiveView === 'public' && (
           <PublicDashboardView
             foundItems={foundItems}
@@ -503,10 +515,22 @@ export default function App() {
         {effectiveView === 'report-lost' && activeRole === 'mahasiswa' && (
           <ReportLostView
             onNavigate={handleNavigate}
-            onOpenClaim={handleOpenClaim}
+            onOpenSmartMatch={(query) => {
+              setSmartMatchQuery(query);
+              handleNavigate('smart-match');
+            }}
             foundItems={foundItems}
             userProfile={userProfile}
             onSubmitReport={handleAddLostReport}
+          />
+        )}
+
+        {effectiveView === 'smart-match' && activeRole === 'mahasiswa' && (
+          <SmartMatchView
+            foundItems={foundItems}
+            initialQuery={smartMatchQuery}
+            onNavigate={handleNavigate}
+            onOpenClaim={handleOpenClaim}
           />
         )}
 
@@ -593,14 +617,12 @@ export default function App() {
         type="button"
         onClick={() => openDirectContact()}
         aria-label="Akses Layanan WhatsApp dan Email Posko"
-        className={`fixed left-5 z-40 print:hidden px-4 py-2.5 rounded-full bg-[#091426] hover:bg-[#1d4ed8] text-white shadow-xl border border-white/15 flex items-center gap-2.5 text-[12.5px] font-bold transition-all cursor-pointer active:scale-95 ${
+        className={`fixed left-5 z-40 print:hidden px-4 py-2.5 rounded-full bg-[#091426] hover:bg-[#1d4ed8] text-white shadow-lg border border-white/15 flex items-center gap-2 text-[12.5px] font-bold transition-colors cursor-pointer ${
           effectiveView === 'side-by-side' ? 'bottom-20' : 'bottom-5'
         }`}
       >
-        <span className="w-2.5 h-2.5 rounded-full bg-[#6ffbbe] animate-pulse" />
         <span className="material-symbols-outlined text-[18px] text-[#6ffbbe]">support_agent</span>
-        <span className="hidden sm:inline">Layanan WA &amp; Email</span>
-        <span className="sm:hidden">WA / Email</span>
+        <span>WA &amp; Email</span>
       </button>
 
       {/* Global Direct WhatsApp & Email Service Modal */}

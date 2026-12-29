@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FoundItem, getInitials } from '../data/mockData';
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/contactService';
 import { DirectContactContext } from './DirectContactModal';
@@ -31,6 +31,19 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [ssoPreviewOpen, setSsoPreviewOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAuditorNotes(
+      item.auditorNotes ||
+        'Semua poin identifikasi ciri rahasia terverifikasi valid. Mahasiswa wajib membawa KTM asli fisik saat pengambilan di loker posko.'
+    );
+    setCheckFeature(true);
+    setCheckCondition(true);
+    setCheckProof(true);
+    setModalState('none');
+    setLightboxOpen(false);
+    setSsoPreviewOpen(false);
+  }, [item.id, item.auditorNotes]);
 
   const matchScore = item.aiMatchScore ?? 88;
   const claimantName = item.claimantName || 'Ahmad Zaki Al-Farisi';
@@ -483,7 +496,7 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
             <div className="w-full lg:w-96 space-y-1.5">
               <label className="text-[12px] font-bold text-[#091426] flex items-center justify-between">
                 <span>Catatan Auditor / Posko Penyerahan</span>
-                <span className="text-[10px] text-[#45474c] font-mono">Otomatis Masuk BAST</span>
+                <span className="text-[10px] text-[#45474c] font-mono">Otomatis Masuk Berita Acara</span>
               </label>
               <textarea
                 className="w-full p-3 rounded-xl bg-[#f2f3ff] text-[12px] text-[#131b2e] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] border border-[#eaedff]"
@@ -501,7 +514,7 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-[#1d4ed8] animate-pulse"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></div>
               <span className="text-[13px] font-bold text-[#091426]">
                 Status: {checkFeature && checkCondition && checkProof ? 'Siap Eksekusi Keputusan' : 'Lengkapi Checklist'}
               </span>
@@ -559,15 +572,33 @@ export const SideBySideView: React.FC<SideBySideViewProps> = ({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl overflow-hidden bg-[#f2f3ff] border border-[#eaedff]">
-                <img src={item.imageUrl} alt={item.title} className="w-full h-64 object-cover" />
+                <div className="relative h-64 flex items-center justify-center bg-[#eaedff]">
+                  <span className="material-symbols-outlined text-[36px] text-[#8590a6]">inventory_2</span>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
                 <p className="p-2 text-[12px] font-bold text-[#091426]">Foto Utama Katalog Posko</p>
               </div>
               <div className="rounded-xl overflow-hidden bg-[#f2f3ff] border border-[#eaedff]">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe-PGHU3sFiddrwp7zh73EPH7G5QVZ-2oEuXsPn_nVV_oXZ1gGguNHHAdststcNTsxFORwrBbKckukcU8PWtanBaOxcayoxx36Vt0MlG95RC9oxbk-aN7lGvzN1SbUeoOkKaAbfbeSf-OjDNmqjzEd24LbNCMJvNf4Sklm3m6AASf-QI5A1oNV8E4I6avn4Yy7NOEtelvboNdI-1pn66HOrlJyBwwTND8Gp7D4BuI"
-                  alt="Detail Tambahan"
-                  className="w-full h-64 object-cover"
-                />
+                <div className="relative h-64 flex items-center justify-center bg-[#eaedff]">
+                  <span className="material-symbols-outlined text-[36px] text-[#8590a6]">search</span>
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe-PGHU3sFiddrwp7zh73EPH7G5QVZ-2oEuXsPn_nVV_oXZ1gGguNHHAdststcNTsxFORwrBbKckukcU8PWtanBaOxcayoxx36Vt0MlG95RC9oxbk-aN7lGvzN1SbUeoOkKaAbfbeSf-OjDNmqjzEd24LbNCMJvNf4Sklm3m6AASf-QI5A1oNV8E4I6avn4Yy7NOEtelvboNdI-1pn66HOrlJyBwwTND8Gp7D4BuI"
+                    alt="Detail Tambahan"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
                 <p className="p-2 text-[12px] font-bold text-[#091426]">Inspeksi Ciri Rahasia Internal</p>
               </div>
             </div>

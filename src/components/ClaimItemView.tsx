@@ -153,11 +153,16 @@ export const ClaimItemView: React.FC<ClaimItemViewProps> = ({
         {/* LEFT COLUMN: Found Item Summary Card */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
           <div className="bg-white rounded-2xl shadow-sm border border-[#eaedff] p-4 flex flex-col gap-4">
-            <div className="relative overflow-hidden rounded-xl group bg-[#f2f3ff]">
+            <div className="relative overflow-hidden rounded-xl group bg-[#f2f3ff] h-56 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[40px] text-[#8590a6]">inventory_2</span>
               <img
                 src={item.imageUrl}
                 alt={item.title}
-                className="w-full h-56 object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                }}
+                className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
               />
               <div className="absolute top-2 left-2 px-2.5 py-1 rounded bg-[#091426]/85 backdrop-blur-sm text-white text-[11px] font-semibold flex items-center gap-1">
                 <span className="material-symbols-outlined text-[14px]">photo_camera</span>
@@ -252,7 +257,7 @@ export const ClaimItemView: React.FC<ClaimItemViewProps> = ({
                   3
                 </span>
                 <span className="text-[13px] text-[#131b2e] font-bold">Pengambilan Fisik di Posko</span>
-                <span className="text-[11px] text-[#45474c]">Validasi KTM asli + tanda tangan BAST.</span>
+                <span className="text-[11px] text-[#45474c]">Validasi KTM asli + tanda tangan serah terima.</span>
               </div>
             </div>
           </div>

@@ -140,7 +140,7 @@ export const INITIAL_FOUND_ITEMS: FoundItem[] = [
     claimantSecretAnswer: 'Di balik laptop ada stiker octocat GitHub warna hitam putih kecil di pojok kiri bawah, agak terkelupas. Wallpaper foto kucing oren pakai toga wisuda mini. Serial number invoice: C02GN0...782X.',
     aiMatchScore: 88,
     pickupCode: 'TKT-8819',
-    bastNumber: 'BAST/K3L-UI/2024/X/1142'
+    bastNumber: 'BAP/K3L-UI/2024/X/1142'
   },
   {
     id: 'INV-2024-0892',
@@ -220,7 +220,7 @@ export const INITIAL_FOUND_ITEMS: FoundItem[] = [
     imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCaTzTAntlr74hStB6KQtj8g2Gt1nY88Fn0fimHvXdiIqGsL8TVr2akDLf77uXuTc3ANPgeXMtuy80_7M-xeflTzcud5hiTanJhoetAfxuz7757fh3SNwH14NBDfkBxvQKYCrpjQEUvyRwlV86xDxXlO0d3VZjPqTsHiaErjgkJ0J_oDjuKMlqPpjXs-SEdKOweoSjzry0xf9QJL_4XgKtNcqB0GD6hIg6l9us_QgI',
     imageAlt: 'Motorcycle smart key with acrylic keychain',
     publicDesc: 'Smartkey remote motor Honda warna hitam dengan gantungan akrilik anime dan anak kunci gembok cakram.',
-    secretClueSummary: 'BAST No: BAST/10/24-019 Selesai',
+    secretClueSummary: 'No: BAP/10/24-019 Selesai',
     secretClueRegistered: 'Karakter akrilik adalah Anya Forger, remote keyless memiliki kode nomor darurat tersembunyi di label kecil.',
     status: 'selesai',
     statusLabel: 'Dikembalikan ke Pemilik'

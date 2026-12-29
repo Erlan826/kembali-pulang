@@ -1,5 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { UserProfile, getInitials } from '../data/mockData';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FoundItem, LostReport, UserProfile, getInitials } from '../data/mockData';
+
+const READ_NOTIFS_STORAGE_KEY = 'kp_read_notifs_v1';
+
+interface NotificationEntry {
+  id: string;
+  icon: string;
+  tone: 'blue' | 'green' | 'amber' | 'slate';
+  title: string;
+  meta: string;
+  targetView: string;
+  targetItemId?: string;
+}
 
 interface NavbarProps {
   currentView: string;
@@ -9,6 +21,8 @@ interface NavbarProps {
   onLogout: () => void;
   claimCount: number;
   userProfile: UserProfile;
+  foundItems: FoundItem[];
+  lostReports: LostReport[];
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -19,31 +33,238 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLogout,
   claimCount,
   userProfile,
+  foundItems,
+  lostReports,
 }) => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [readIds, setReadIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(READ_NOTIFS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(READ_NOTIFS_STORAGE_KEY, JSON.stringify(readIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [readIds]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setProfileDropdownOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setNotifDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setProfileDropdownOpen(false);
+        setNotifDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
-  const handleNavClick = (view: string) => {
-    onNavigate(view);
+  const handleNavClick = (view: string, itemId?: string) => {
+    onNavigate(view, itemId);
     setMobileMenuOpen(false);
     setProfileDropdownOpen(false);
+    setNotifDropdownOpen(false);
   };
 
   const handleLogoutClick = () => {
     setMobileMenuOpen(false);
     setProfileDropdownOpen(false);
+    setNotifDropdownOpen(false);
     onLogout();
+  };
+
+  const notifications = useMemo<NotificationEntry[]>(() => {
+    const entries: NotificationEntry[] = [];
+
+    if (activeRole === 'mahasiswa') {
+      foundItems
+        .filter((i) => i.status === 'siap_ambil')
+        .slice(0, 3)
+        .forEach((item) => {
+          entries.push({
+            id: `m-ready-${item.id}`,
+            icon: 'hail',
+            tone: 'green',
+            title: `Siap diambil: ${item.title}`,
+            meta: `${item.pickupCode || item.id} · ${item.storageLocation}`,
+            targetView: 'activity',
+            targetItemId: item.id,
+          });
+        });
+      foundItems
+        .filter((i) => i.status === 'dalam_klaim')
+        .slice(0, 3)
+        .forEach((item) => {
+          entries.push({
+            id: `m-claim-${item.id}`,
+            icon: 'hourglass_top',
+            tone: 'blue',
+            title: `Klaim diverifikasi: ${item.title}`,
+            meta: `${item.claimId || item.id} · Sedang ditinjau posko`,
+            targetView: 'activity',
+            targetItemId: item.id,
+          });
+        });
+      lostReports
+        .filter((r) => r.status === 'cocok')
+        .slice(0, 2)
+        .forEach((rep) => {
+          entries.push({
+            id: `m-match-${rep.id}`,
+            icon: 'auto_awesome',
+            tone: 'green',
+            title: `Cocok ditemukan: ${rep.title}`,
+            meta: `${rep.id} · Cek katalog posko`,
+            targetView: 'catalog',
+          });
+        });
+      lostReports
+        .filter((r) => r.status === 'menunggu')
+        .slice(0, 2)
+        .forEach((rep) => {
+          entries.push({
+            id: `m-lost-${rep.id}`,
+            icon: 'radar',
+            tone: 'slate',
+            title: `Laporan dipantau: ${rep.title}`,
+            meta: `${rep.id} · Smart Match aktif`,
+            targetView: 'activity',
+          });
+        });
+    } else if (activeRole === 'koordinator') {
+      foundItems
+        .filter((i) => i.status === 'dalam_klaim')
+        .slice(0, 4)
+        .forEach((item) => {
+          entries.push({
+            id: `k-claim-${item.id}`,
+            icon: 'fact_check',
+            tone: 'blue',
+            title: `Audit klaim: ${item.title}`,
+            meta: `${item.claimantName || 'Mahasiswa'} · #${item.id}`,
+            targetView: 'side-by-side',
+            targetItemId: item.id,
+          });
+        });
+      foundItems
+        .filter((i) => i.status === 'siap_ambil')
+        .slice(0, 2)
+        .forEach((item) => {
+          entries.push({
+            id: `k-bast-${item.id}`,
+            icon: 'description',
+            tone: 'green',
+            title: `Menunggu serah terima: ${item.title}`,
+            meta: `${item.pickupCode || item.id} · Siap serah terima`,
+            targetView: 'bast',
+            targetItemId: item.id,
+          });
+        });
+      foundItems
+        .filter((i) => i.status === 'dilaporkan')
+        .slice(0, 2)
+        .forEach((item) => {
+          entries.push({
+            id: `k-new-${item.id}`,
+            icon: 'inventory_2',
+            tone: 'amber',
+            title: `Temuan baru masuk: ${item.title}`,
+            meta: `#${item.id} · Perlu verifikasi`,
+            targetView: 'coordinator',
+            targetItemId: item.id,
+          });
+        });
+      lostReports
+        .filter((r) => r.status === 'menunggu')
+        .slice(0, 2)
+        .forEach((rep) => {
+          entries.push({
+            id: `k-lost-${rep.id}`,
+            icon: 'person_search',
+            tone: 'slate',
+            title: `Laporan hilang: ${rep.title}`,
+            meta: `${rep.id} · ${rep.locationLabel || rep.location}`,
+            targetView: 'coordinator',
+          });
+        });
+    } else {
+      const completed = foundItems.filter((i) => i.status === 'selesai').length;
+      const pendingClaims = foundItems.filter((i) => i.status === 'dalam_klaim').length;
+      const openLost = lostReports.filter((r) => r.status !== 'selesai').length;
+      entries.push({
+        id: `a-summary-claims-${pendingClaims}`,
+        icon: 'fact_check',
+        tone: 'blue',
+        title: `${pendingClaims} klaim aktif dalam audit`,
+        meta: 'Ringkasan antrean Posko K3L',
+        targetView: 'admin',
+      });
+      entries.push({
+        id: `a-summary-done-${completed}`,
+        icon: 'task_alt',
+        tone: 'green',
+        title: `${completed} barang tuntas dikembalikan`,
+        meta: 'Berita acara tercatat pada sistem',
+        targetView: 'admin',
+      });
+      if (openLost > 0) {
+        entries.push({
+          id: `a-summary-lost-${openLost}`,
+          icon: 'campaign',
+          tone: 'amber',
+          title: `${openLost} laporan kehilangan aktif`,
+          meta: 'Menunggu pencocokan posko',
+          targetView: 'admin',
+        });
+      }
+    }
+
+    return entries;
+  }, [activeRole, foundItems, lostReports]);
+
+  const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
+
+  const markAllRead = () => {
+    setReadIds((prev) => Array.from(new Set([...prev, ...notifications.map((n) => n.id)])));
+  };
+
+  const handleNotificationClick = (entry: NotificationEntry) => {
+    if (!readIds.includes(entry.id)) {
+      setReadIds((prev) => [...prev, entry.id]);
+    }
+    handleNavClick(entry.targetView, entry.targetItemId);
+  };
+
+  const getToneClass = (tone: NotificationEntry['tone']) => {
+    if (tone === 'green') return 'bg-[#00a472]/15 text-[#00a472]';
+    if (tone === 'blue') return 'bg-[#dce1ff] text-[#1d4ed8]';
+    if (tone === 'amber') return 'bg-[#ffdad6]/70 text-[#ba1a1a]';
+    return 'bg-[#f2f3ff] text-[#45474c]';
   };
 
   interface NavItem {
@@ -56,7 +277,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const mahasiswaNavItems: NavItem[] = [
     { id: 'catalog', label: 'Beranda', icon: 'home', matchViews: ['catalog', 'claim'] },
-    { id: 'report-lost', label: 'Lapor Kehilangan', icon: 'campaign', matchViews: ['report-lost'] },
+    {
+      id: 'report-lost',
+      label: 'Lapor Kehilangan',
+      icon: 'campaign',
+      matchViews: ['report-lost', 'smart-match'],
+    },
     { id: 'report-found', label: 'Lapor Penemuan', icon: 'add_a_photo', matchViews: ['report-found'] },
     {
       id: 'activity',
@@ -71,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const poskoNavItems: NavItem[] = [
     { id: 'coordinator', label: 'Dashboard Posko', icon: 'security', matchViews: ['coordinator'] },
     { id: 'side-by-side', label: 'Validasi Klaim', icon: 'compare', matchViews: ['side-by-side'] },
-    { id: 'bast', label: 'Serah Terima BAST', icon: 'description', matchViews: ['bast'] },
+    { id: 'bast', label: 'Serah Terima', icon: 'description', matchViews: ['bast'] },
     { id: 'report-found', label: 'Input Temuan Posko', icon: 'add_a_photo', matchViews: ['report-found'] },
   ];
 
@@ -130,47 +356,34 @@ export const Navbar: React.FC<NavbarProps> = ({
         };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#eaedff] shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 print:hidden bg-white/95 backdrop-blur-md border-b border-[#eaedff] shadow-sm">
       <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => handleNavClick(isAuthenticated ? homeView : 'public')}
-            className="flex items-center gap-2.5 text-left transition-opacity whitespace-nowrap hover:opacity-90 cursor-pointer"
+            className="flex items-center gap-2.5 text-left transition-opacity whitespace-nowrap hover:opacity-85 cursor-pointer"
           >
             <img
               src="/assets/aistudio/Image_18_7b9afcbe.png"
               alt="Logo Kembali Pulang"
-              className="w-9 h-9 object-contain rounded-xl shadow-sm shrink-0"
+              className="w-8 h-8 object-contain rounded-lg shrink-0"
               onError={(e) => {
                 (e.target as HTMLElement).classList.add('hidden');
               }}
             />
-            <div className="flex flex-col">
-              <span className="text-[16px] font-bold text-[#091426] leading-tight tracking-tight whitespace-nowrap">
-                Kembali Pulang
-              </span>
-              <span className="text-[10px] font-semibold text-[#45474c] uppercase tracking-wider leading-tight hidden sm:inline-block whitespace-nowrap">
-                {!isAuthenticated
-                  ? currentView === 'auth'
-                    ? 'Gerbang Login SSO Terpadu'
-                    : 'Portal Publik Layanan Temuan Kampus'
-                  : activeRole === 'mahasiswa'
-                  ? 'Portal Mahasiswa'
-                  : activeRole === 'koordinator'
-                  ? 'Portal Operasional Posko'
-                  : 'Portal Admin & Analitik K3L'}
-              </span>
-            </div>
+            <span className="text-[16px] font-bold text-[#091426] tracking-tight whitespace-nowrap">
+              Kembali Pulang
+            </span>
           </button>
         </div>
 
         {/* Unauthenticated Header Actions */}
         {!isAuthenticated && (
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={() => handleNavClick('auth')}
-              className={`px-4 py-2 rounded-xl text-[13px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs ${
+              className={`px-4 py-2 rounded-xl text-[13px] font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 currentView === 'auth'
                   ? 'bg-[#1d4ed8] text-white'
                   : 'bg-[#091426] hover:bg-[#1d4ed8] text-white'
@@ -215,28 +428,115 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right Actions (Only when Authenticated — NO cross-role switcher) */}
         {isAuthenticated && (
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Notifications Icon scoped to activeRole */}
-            <button
-              onClick={() =>
-                handleNavClick(activeRole === 'mahasiswa' ? 'activity' : homeView)
-              }
-              title={
-                activeRole === 'mahasiswa'
-                  ? 'Pemberitahuan Klaim & Verifikasi'
-                  : 'Antrean & Aktivitas Peran Aktif'
-              }
-              className="relative w-9 h-9 flex items-center justify-center rounded-full text-[#45474c] hover:bg-[#f2f3ff] hover:text-[#091426] transition-colors cursor-pointer shrink-0"
-            >
-              <span className="material-symbols-outlined text-[21px]">notifications</span>
-              {claimCount > 0 && activeRole !== 'admin' && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ba1a1a] ring-2 ring-white" />
+            {/* Notifications Popover scoped to activeRole */}
+            <div className="relative shrink-0" ref={notifRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifDropdownOpen((prev) => !prev);
+                  setProfileDropdownOpen(false);
+                }}
+                aria-label="Buka notifikasi"
+                aria-expanded={notifDropdownOpen}
+                aria-haspopup="menu"
+                title="Notifikasi"
+                className={`relative w-9 h-9 flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                  notifDropdownOpen
+                    ? 'bg-[#dce1ff] text-[#1d4ed8]'
+                    : 'text-[#45474c] hover:bg-[#f2f3ff] hover:text-[#091426]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[21px]">notifications</span>
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ba1a1a] ring-2 ring-white" />
+                )}
+              </button>
+
+              {notifDropdownOpen && (
+                <div
+                  role="menu"
+                  className="fixed sm:absolute right-4 sm:right-0 top-[72px] sm:top-full sm:mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white rounded-2xl shadow-xl border border-[#eaedff] overflow-hidden z-50"
+                >
+                  <div className="px-4 py-3 border-b border-[#f2f3ff] flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] font-bold text-[#091426]">Notifikasi</span>
+                      {unreadCount > 0 && (
+                        <span className="text-[10px] font-bold font-mono tabular-nums text-[#1d4ed8]">
+                          {unreadCount} baru
+                        </span>
+                      )}
+                    </div>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllRead}
+                        className="text-[11px] font-bold text-[#1d4ed8] hover:underline cursor-pointer"
+                      >
+                        Tandai dibaca
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#f2f3ff]">
+                    {notifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center space-y-1">
+                        <span className="material-symbols-outlined text-[26px] text-[#94a3b8]">
+                          notifications_off
+                        </span>
+                        <p className="text-[12px] font-medium text-[#45474c]">
+                          Belum ada notifikasi
+                        </p>
+                      </div>
+                    ) : (
+                      notifications.map((entry) => {
+                        const isUnread = !readIds.includes(entry.id);
+                        return (
+                          <button
+                            key={entry.id}
+                            type="button"
+                            onClick={() => handleNotificationClick(entry)}
+                            className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
+                              isUnread
+                                ? 'bg-[#faf8ff] hover:bg-[#f2f3ff]'
+                                : 'bg-white hover:bg-[#f2f3ff]/60 opacity-80'
+                            }`}
+                          >
+                            <span
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${getToneClass(
+                                entry.tone
+                              )}`}
+                            >
+                              <span className="material-symbols-outlined text-[17px]">
+                                {entry.icon}
+                              </span>
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[12.5px] font-bold text-[#091426] leading-snug truncate">
+                                {entry.title}
+                              </p>
+                              <p className="text-[11px] text-[#45474c] mt-0.5 truncate">
+                                {entry.meta}
+                              </p>
+                            </div>
+                            {isUnread && (
+                              <span className="w-2 h-2 rounded-full bg-[#1d4ed8] shrink-0 mt-1.5" />
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
 
             {/* User Profile Dropdown */}
             <div className="relative shrink-0" ref={dropdownRef}>
               <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                onClick={() => {
+                  setProfileDropdownOpen(!profileDropdownOpen);
+                  setNotifDropdownOpen(false);
+                }}
                 className="flex items-center gap-2 pl-1 hover:opacity-85 transition-opacity cursor-pointer text-left"
                 aria-expanded={profileDropdownOpen}
                 aria-haspopup="menu"

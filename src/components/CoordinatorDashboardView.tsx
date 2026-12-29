@@ -90,46 +90,29 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
       <div className="w-full bg-[#f2f3ff] px-6 py-4 border-b border-[#eaedff]">
         <div className="flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#091426] text-white shadow-sm flex items-center justify-center">
-              <span className="material-symbols-outlined text-[24px]">security</span>
+            <div className="p-2.5 rounded-xl bg-[#091426] text-white flex items-center justify-center">
+              <span className="material-symbols-outlined text-[22px]">security</span>
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="text-[17px] font-bold text-[#091426]">
-                  Pusat Operasional Posko K3L &amp; Satpam Kampus
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#1d4ed8] text-white text-[10px] font-bold uppercase tracking-wider">
-                  LIVE DESK
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-[#45474c] text-[12px] mt-0.5 flex-wrap">
-                <span className="flex items-center gap-1 font-semibold text-[#131b2e]">
-                  <span className="material-symbols-outlined text-[15px] text-[#1d4ed8]">location_on</span>
-                  Loket 1 - Gedung Perpustakaan Pusat
-                </span>
-                <span>•</span>
-                <span>Zona Sentral Kampus Barat</span>
-                <span>•</span>
-                <span className="text-[#1d4ed8] font-mono font-semibold">
-                  Shift Siang (08:00 - 16:30 WIB)
-                </span>
-              </div>
+            <div>
+              <h1 className="text-[17px] font-extrabold text-[#091426] tracking-tight">
+                Meja Posko K3L
+              </h1>
+              <p className="text-[#45474c] text-[12px] mt-0.5">
+                Loket 1 Perpustakaan · 08:00–16:30 WIB
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl shadow-xs border border-[#eaedff]">
+          <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-[#eaedff]">
             <div className="flex flex-col text-right">
-              <div className="flex items-center justify-end gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#00a472] animate-pulse"></span>
-                <span className="text-[10px] font-bold text-[#45474c] uppercase tracking-wider">
-                  Petugas Jaga Aktif
-                </span>
-              </div>
+              <span className="text-[10px] font-bold text-[#00a472] uppercase tracking-wider">
+                Petugas Aktif
+              </span>
               <span className="text-[13px] font-bold text-[#091426]">Bripka Sunarto</span>
-              <span className="font-mono text-[11px] text-[#45474c]">ID: POSKO-K3L-042</span>
+              <span className="font-mono text-[11px] text-[#45474c]">POSKO-K3L-042</span>
             </div>
             <div className="w-9 h-9 rounded-lg bg-[#f2f3ff] flex items-center justify-center text-[#091426]">
-              <span className="material-symbols-outlined text-[22px]">badge</span>
+              <span className="material-symbols-outlined text-[20px]">badge</span>
             </div>
           </div>
         </div>
@@ -137,90 +120,60 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
         {/* Top KPI Metric Cards Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eaedff] flex flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
-                  Temuan Aktif Posko
-                </span>
-                <span className="text-3xl font-extrabold text-[#091426] mt-1">
-                  {foundQueueCount} <span className="text-sm font-normal text-[#45474c]">Barang</span>
-                </span>
-              </div>
-              <div className="p-2 rounded-xl bg-[#ffdad6] text-[#ba1a1a]">
-                <span className="material-symbols-outlined text-[24px]">inventory_2</span>
+        <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="bg-white p-5 rounded-2xl border border-[#eaedff] flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
+                Temuan Aktif
+              </span>
+              <div className="text-3xl font-extrabold text-[#091426] mt-1 tabular-nums">
+                {foundQueueCount}
               </div>
             </div>
-            <div className="mt-4 pt-2 border-t border-[#f2f3ff] flex items-center justify-between text-[11px]">
-              <span className="px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#ba1a1a] font-bold uppercase">
-                Terdaftar Posko
-              </span>
-              <span className="text-[#45474c]">Siap kurasi &amp; klaim</span>
+            <div className="p-2.5 rounded-xl bg-[#ffdad6]/70 text-[#ba1a1a]">
+              <span className="material-symbols-outlined text-[22px]">inventory_2</span>
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eaedff] flex flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
-                  Validasi Ciri Rahasia
-                </span>
-                <span className="text-3xl font-extrabold text-[#091426] mt-1">
-                  {claimQueueCount} <span className="text-sm font-normal text-[#45474c]">Klaim</span>
-                </span>
-              </div>
-              <div className="p-2 rounded-xl bg-[#dce1ff] text-[#001551]">
-                <span className="material-symbols-outlined text-[24px]">fact_check</span>
+          <div className="bg-white p-5 rounded-2xl border border-[#eaedff] flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
+                Audit Klaim
+              </span>
+              <div className="text-3xl font-extrabold text-[#091426] mt-1 tabular-nums">
+                {claimQueueCount}
               </div>
             </div>
-            <div className="mt-4 pt-2 border-t border-[#f2f3ff] flex items-center justify-between text-[11px]">
-              <span className="px-2 py-0.5 rounded-full bg-[#eaedff] text-[#1d4ed8] font-bold uppercase">
-                Antrean Audit
-              </span>
-              <span className="text-[#45474c]">Side-by-Side</span>
+            <div className="p-2.5 rounded-xl bg-[#dce1ff] text-[#1d4ed8]">
+              <span className="material-symbols-outlined text-[22px]">fact_check</span>
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eaedff] flex flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
-                  Siap Ambil di Loket
-                </span>
-                <span className="text-3xl font-extrabold text-[#091426] mt-1">
-                  {readyPickupCount} <span className="text-sm font-normal text-[#45474c]">Barang</span>
-                </span>
-              </div>
-              <div className="p-2 rounded-xl bg-[#f2f3ff] text-[#1d4ed8]">
-                <span className="material-symbols-outlined text-[24px]">hail</span>
+          <div className="bg-white p-5 rounded-2xl border border-[#eaedff] flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider">
+                Siap Diambil
+              </span>
+              <div className="text-3xl font-extrabold text-[#091426] mt-1 tabular-nums">
+                {readyPickupCount}
               </div>
             </div>
-            <div className="mt-4 pt-2 border-t border-[#f2f3ff] flex items-center justify-between text-[11px]">
-              <span className="px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#45474c] font-bold">
-                Siap Serah Terima
-              </span>
-              <span className="text-[#45474c]">Tiket BAST Terbit</span>
+            <div className="p-2.5 rounded-xl bg-[#f2f3ff] text-[#1d4ed8]">
+              <span className="material-symbols-outlined text-[22px]">hail</span>
             </div>
           </div>
 
-          <div className="bg-[#091426] text-white p-5 rounded-2xl shadow-md flex flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[#8590a6] uppercase tracking-wider">
-                  Kasus Selesai Tuntas
-                </span>
-                <span className="text-3xl font-extrabold text-white mt-1">
-                  {125 + completedCount} <span className="text-sm font-normal text-[#8590a6]">Kasus</span>
-                </span>
-              </div>
-              <div className="p-2 rounded-xl bg-[#1e293b] text-[#6ffbbe]">
-                <span className="material-symbols-outlined text-[24px]">task_alt</span>
+          <div className="bg-[#091426] text-white p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-bold text-[#8590a6] uppercase tracking-wider">
+                Tuntas
+              </span>
+              <div className="text-3xl font-extrabold text-white mt-1 tabular-nums">
+                {125 + completedCount}
               </div>
             </div>
-            <div className="mt-4 pt-2 border-t border-white/10 flex items-center justify-between text-[12px] font-bold text-[#4edea3]">
-              <span>+{completedCount} Selesai Sesi Ini</span>
-              <span className="text-[11px] text-[#8590a6]">Semester Ganjil</span>
+            <div className="p-2.5 rounded-xl bg-[#1e293b] text-[#6ffbbe]">
+              <span className="material-symbols-outlined text-[22px]">task_alt</span>
             </div>
           </div>
         </section>
@@ -231,18 +184,13 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
           <section className="xl:col-span-8 flex flex-col gap-6">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#eaedff]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3 border-b border-[#f2f3ff]">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-[17px] font-bold text-[#091426]">
-                      Antrean Verifikasi Cepat (Quick Triage)
-                    </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-[#eaedff] text-[#091426] font-mono text-[11px] font-bold">
-                      {filteredQueue.length} Antrean
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[#45474c] mt-0.5">
-                    Data tersinkronisasi real-time dengan laporan penemuan &amp; pengajuan klaim mahasiswa.
-                  </p>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-[17px] font-bold text-[#091426]">
+                    Antrean Posko
+                  </h2>
+                  <span className="font-mono text-[12px] font-bold text-[#1d4ed8] tabular-nums">
+                    ({filteredQueue.length})
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-center bg-[#f2f3ff] p-1 rounded-xl text-[12px] font-bold text-[#45474c] gap-1">
@@ -458,11 +406,18 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                           <tr key={item.id} className="hover:bg-[#f2f3ff]/60 transition-colors">
                             <td className="py-3 px-3">
                               <div className="flex items-center gap-2.5">
-                                <img
-                                  src={item.imageUrl}
-                                  alt={item.title}
-                                  className="w-11 h-11 rounded-lg object-cover bg-[#eaedff] shrink-0"
-                                />
+                                <div className="relative w-11 h-11 rounded-lg bg-[#eaedff] shrink-0 overflow-hidden flex items-center justify-center">
+                                  <span className="material-symbols-outlined text-[18px] text-[#8590a6]">inventory_2</span>
+                                  <img
+                                    src={item.imageUrl}
+                                    alt={item.title}
+                                    referrerPolicy="no-referrer"
+                                    onError={(e) => {
+                                      (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                                    }}
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                  />
+                                </div>
                                 <div className="flex flex-col">
                                   <span className="font-mono font-bold text-[#091426] text-[12px]">
                                     #{item.id}
@@ -504,7 +459,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                             <td className="py-3 px-3">
                               {isReady ? (
                                 <span className="px-2 py-0.5 rounded-full bg-[#6ffbbe] text-[#002113] text-[10px] font-bold uppercase whitespace-nowrap">
-                                  Siap BAST
+                                  Siap Ambil
                                 </span>
                               ) : isClaim ? (
                                 <span className="px-2 py-0.5 rounded-full bg-[#dce1ff] text-[#001551] text-[10px] font-bold uppercase whitespace-nowrap">
@@ -545,10 +500,10 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                                     <button
                                       onClick={() => onNavigate('bast', item.id)}
                                       className="px-2.5 py-1.5 rounded-lg bg-[#091426] text-white hover:bg-[#1e293b] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                                      title="Buka Berita Acara (BAST)"
+                                      title="Buka Berita Acara Serah Terima"
                                     >
                                       <span className="material-symbols-outlined text-[15px]">description</span>
-                                      {isReady && <span>BAST</span>}
+                                      {isReady && <span>Berita Acara</span>}
                                     </button>
                                   </>
                                 )}
@@ -719,65 +674,63 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                     Janji Temu Pengambilan Barang Hari Ini
                   </h3>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#f2f3ff] text-[#1d4ed8] text-[11px] font-bold">
-                  {readyAppointments.length + 1} Janji Temu Aktif
+                <span className="px-3 py-1 rounded-full bg-[#f2f3ff] text-[#1d4ed8] text-[11px] font-bold tabular-nums">
+                  {readyAppointments.length} Siap Loket
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {readyAppointments.map((app) => (
-                  <div
-                    key={app.id}
-                    className="p-4 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex flex-col justify-between"
+              {readyAppointments.length === 0 ? (
+                <div className="p-6 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-[13px] text-[#45474c]">
+                    Belum ada barang berstatus <strong className="text-[#091426]">Siap Diambil</strong> hari ini.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('bast')}
+                    className="px-3.5 py-2 rounded-lg bg-[#091426] hover:bg-[#1d4ed8] text-white text-[12px] font-bold cursor-pointer self-start sm:self-auto"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="font-mono text-[12px] font-bold text-[#1d4ed8]">Siap Diambil</span>
-                        <h4 className="font-bold text-[#091426] text-[14px] truncate">{app.title}</h4>
-                        <p className="text-[12px] text-[#45474c]">
-                          Pengambil: {app.claimantName || 'Mahasiswa'} ({app.claimantNim || 'SSO'})
-                        </p>
-                      </div>
-                      <span className="px-2 py-0.5 rounded bg-[#6ffbbe] text-[#002113] text-[10px] font-extrabold uppercase shrink-0">
-                        Siap Loket
-                      </span>
-                    </div>
-                    <div className="mt-3 pt-2 border-t border-[#dae2fd] flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-bold">
-                        TIKET: {app.pickupCode || app.claimId || app.id}
-                      </span>
-                      <button
-                        onClick={() => onNavigate('bast', app.id)}
-                        className="px-3 py-1 rounded-lg bg-[#1d4ed8] text-white text-[11px] font-bold cursor-pointer hover:bg-[#1d4ed8]/90"
-                      >
-                        Proses Serah Terima
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                <div className="p-4 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex flex-col justify-between">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="font-mono text-[12px] font-bold text-[#1d4ed8]">11:30 WIB</span>
-                      <h4 className="font-bold text-[#091426] text-[14px]">Kalkulator Casio fx-991EX</h4>
-                      <p className="text-[12px] text-[#45474c]">Pengambil: Nadia Zahra (12822014)</p>
-                    </div>
-                    <span className="px-2 py-0.5 rounded bg-[#eaedff] text-[#45474c] text-[10px] font-bold uppercase">
-                      Dalam Perjalanan
-                    </span>
-                  </div>
-                  <div className="mt-3 pt-2 border-t border-[#dae2fd] flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-bold">TIKET: INV-2024-0876</span>
-                    <button
-                      onClick={() => onNavigate('bast', 'INV-2024-0876')}
-                      className="px-3 py-1 rounded-lg bg-[#091426] text-white text-[11px] font-bold cursor-pointer hover:bg-[#1e293b]"
-                    >
-                      Buka BAST
-                    </button>
-                  </div>
+                    Buka Serah Terima
+                  </button>
                 </div>
-              </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {readyAppointments.map((app) => (
+                    <div
+                      key={app.id}
+                      className="p-4 rounded-xl bg-[#f2f3ff] border border-[#eaedff] flex flex-col justify-between"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-mono text-[12px] font-bold text-[#1d4ed8]">
+                            Siap Diambil
+                          </span>
+                          <h4 className="font-bold text-[#091426] text-[14px] truncate">
+                            {app.title}
+                          </h4>
+                          <p className="text-[12px] text-[#45474c]">
+                            Pengambil: {app.claimantName || 'Mahasiswa'} ({app.claimantNim || 'SSO'})
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-[#6ffbbe] text-[#002113] text-[10px] font-extrabold uppercase shrink-0">
+                          Siap Loket
+                        </span>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-[#dae2fd] flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-bold truncate">
+                          TIKET: {app.pickupCode || app.claimId || app.id}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('bast', app.id)}
+                          className="px-3 py-1 rounded-lg bg-[#1d4ed8] text-white text-[11px] font-bold cursor-pointer hover:bg-[#1d4ed8]/90 shrink-0"
+                        >
+                          Proses Serah Terima
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 

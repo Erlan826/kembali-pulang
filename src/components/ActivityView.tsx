@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FoundItem, LostReport } from '../data/mockData';
 import {
   DEFAULT_POSKO_CONTACT,
@@ -6,6 +6,7 @@ import {
   buildWhatsAppUrl,
 } from '../utils/contactService';
 import { DirectContactContext } from './DirectContactModal';
+import { EmptyStateAbstract } from './AbstractVisuals';
 
 interface ActivityViewProps {
   onNavigate: (view: string, itemId?: string) => void;
@@ -30,6 +31,18 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
   const [secretAnswer, setSecretAnswer] = useState('');
   const [modalError, setModalError] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ title: string; desc: string } | null>(null);
+
+  useEffect(() => {
+    if (!isClaimModalOpen && !isAuditModalOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsClaimModalOpen(false);
+        setIsAuditModalOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isClaimModalOpen, isAuditModalOpen]);
 
   const targetItem =
     foundItems.find((i) => i.id === 'FND-1042') ||
@@ -62,7 +75,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
     setSecretAnswer('');
     triggerToast(
       'Pengajuan Klaim Berhasil Dikirim!',
-      `Tiket verifikasi #${targetItem.id} telah diteruskan ke Koordinator Posko.`
+      `Tiket verifikasi #${targetItem?.id || 'POSKO'} telah diteruskan ke Koordinator Posko.`
     );
   };
 
@@ -70,40 +83,40 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
       {/* Top Action / Context Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e2e7ff] text-[#131b2e] text-[12px] font-bold">
-            <span className="material-symbols-outlined text-[16px] text-[#1d4ed8]">shield_person</span>
-            <span className="uppercase tracking-wider">Portal Hak Milik & Validasi Identitas</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-[#091426] tracking-tight">
-            Pusat Aktivitas & Pelacakan Saya
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">
+            Pelacakan &amp; Klaim
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#091426] tracking-tight mt-0.5">
+            Aktivitas Saya
           </h1>
-          <p className="text-[14px] text-[#45474c] max-w-2xl leading-relaxed">
-            Pantau status penemuan barang, kelola verifikasi kepemilikan dua arah, dan tinjau riwayat serah terima fisik resmi di posko kampus.
-          </p>
         </div>
 
         {/* Quick KPI Counters & Actions */}
         <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
+          <div className="flex items-center gap-4 px-4 py-2 rounded-xl bg-white border border-[#eaedff] text-[12px]">
+            <div>
+              <span className="font-extrabold text-[#091426] tabular-nums text-[15px]">
+                {lostReports.filter((r) => r.status === 'menunggu').length}
+              </span>
+              <span className="text-[#45474c] ml-1.5">Menunggu</span>
+            </div>
+            <span className="text-[#dae2fd]">·</span>
+            <div>
+              <span className="font-extrabold text-[#1d4ed8] tabular-nums text-[15px]">
+                {activeClaims.length}
+              </span>
+              <span className="text-[#45474c] ml-1.5">Klaim</span>
+            </div>
+          </div>
+
           <button
             onClick={() => onNavigate('report-lost')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#091426] text-white hover:bg-[#1e293b] rounded-xl text-[13px] font-bold transition-all shadow-md cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-[#091426] text-white hover:bg-[#1d4ed8] rounded-xl text-[13px] font-bold transition-colors cursor-pointer active:scale-95"
           >
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
-            <span>Buat Laporan Baru</span>
+            <span>Lapor Hilang</span>
           </button>
-
-          <div className="px-3.5 py-1.5 rounded-xl bg-white border border-[#eaedff] shadow-sm text-center">
-            <div className="text-[16px] font-bold text-[#091426]">
-              {lostReports.filter((r) => r.status === 'menunggu').length}
-            </div>
-            <div className="text-[11px] text-[#45474c]">Menunggu Posko</div>
-          </div>
-
-          <div className="px-3.5 py-1.5 rounded-xl bg-white border border-[#eaedff] shadow-sm text-center">
-            <div className="text-[16px] font-bold text-[#1d4ed8]">{activeClaims.length}</div>
-            <div className="text-[11px] text-[#45474c]">Klaim Berjalan</div>
-          </div>
         </div>
       </div>
 
@@ -114,12 +127,12 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             onClick={() => setActiveTab('laporan')}
             className={`px-4 py-2 rounded-lg transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'laporan'
-                ? 'bg-[#dae2fd] text-[#131b2e] font-bold shadow-sm'
+                ? 'bg-white text-[#091426] font-bold shadow-xs'
                 : 'text-[#45474c] hover:text-[#131b2e]'
             }`}
           >
-            <span>Laporan Saya</span>
-            <span className="px-1.5 py-0.5 bg-[#091426] text-white rounded-full font-mono text-[11px] leading-none">
+            <span>Laporan</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-75">
               {lostReports.length}
             </span>
           </button>
@@ -128,12 +141,12 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             onClick={() => setActiveTab('klaim')}
             className={`px-4 py-2 rounded-lg transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'klaim'
-                ? 'bg-[#dae2fd] text-[#131b2e] font-bold shadow-sm'
+                ? 'bg-white text-[#091426] font-bold shadow-xs'
                 : 'text-[#45474c] hover:text-[#131b2e]'
             }`}
           >
-            <span>Klaim Saya</span>
-            <span className="px-1.5 py-0.5 bg-[#eaedff] text-[#131b2e] rounded-full font-mono text-[11px] leading-none">
+            <span>Klaim</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-75">
               {activeClaims.length}
             </span>
           </button>
@@ -142,20 +155,20 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             onClick={() => setActiveTab('riwayat')}
             className={`px-4 py-2 rounded-lg transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'riwayat'
-                ? 'bg-[#dae2fd] text-[#131b2e] font-bold shadow-sm'
+                ? 'bg-white text-[#091426] font-bold shadow-xs'
                 : 'text-[#45474c] hover:text-[#131b2e]'
             }`}
           >
-            <span>Riwayat Selesai</span>
-            <span className="px-1.5 py-0.5 bg-[#eaedff] text-[#131b2e] rounded-full font-mono text-[11px] leading-none">
+            <span>Selesai</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-75">
               {completedItems.length}
             </span>
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-[#45474c] font-semibold">
+        <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-[#45474c] font-medium">
           <span className="material-symbols-outlined text-[16px] text-[#00a472]">sync</span>
-          <span>Sinkronisasi Real-time SSO: Terakhir 2 menit lalu</span>
+          <span>Tersinkronisasi</span>
         </div>
       </div>
 
@@ -264,11 +277,11 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
               {/* Step 3: Active */}
               <div className="p-4 rounded-xl bg-[#dce1ff] text-[#001551] border border-[#1d4ed8] flex flex-col justify-between space-y-2 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-full bg-[#1d4ed8] text-white flex items-center justify-center animate-pulse">
+                  <span className="w-8 h-8 rounded-full bg-[#1d4ed8] text-white flex items-center justify-center">
                     <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#1d4ed8] text-white text-[10px] uppercase font-bold tracking-wider">
-                    Aktif
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-[#1d4ed8]">
+                    Aktif · 03
                   </span>
                 </div>
                 <div>
@@ -302,7 +315,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                   <span className="font-mono text-[12px] text-[#45474c]">05</span>
                 </div>
                 <div>
-                  <h3 className="text-[13px] font-bold text-[#131b2e]">Selesai / BAST</h3>
+                  <h3 className="text-[13px] font-bold text-[#131b2e]">Selesai</h3>
                   <p className="text-[11px] text-[#45474c]">Tahap Akhir</p>
                   <p className="text-[11px] text-[#45474c] mt-1">Penandatanganan Berita Acara Rekonsiliasi.</p>
                 </div>
@@ -363,15 +376,13 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
 
               {lostReports.length === 0 ? (
                 <div className="p-8 rounded-2xl bg-white border border-[#eaedff] text-center space-y-3">
-                  <p className="text-[14px] font-bold text-[#091426]">Belum ada laporan kehilangan</p>
-                  <p className="text-[12px] text-[#45474c]">
-                    Anda dapat menambahkan laporan kehilangan barang agar sistem memantau barang temuan secara otomatis.
-                  </p>
+                  <EmptyStateAbstract />
+                  <p className="text-[14px] font-bold text-[#091426]">Belum ada laporan</p>
                   <button
                     onClick={() => onNavigate('report-lost')}
                     className="px-4 py-2 rounded-xl bg-[#1d4ed8] text-white text-[13px] font-bold cursor-pointer"
                   >
-                    Buat Laporan Baru
+                    Lapor Hilang
                   </button>
                 </div>
               ) : (
@@ -477,8 +488,8 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
 
               {activeClaims.length === 0 ? (
                 <div className="p-8 rounded-2xl bg-white border border-[#eaedff] text-center space-y-2">
-                  <p className="text-[14px] font-bold text-[#091426]">Tidak ada klaim aktif saat ini</p>
-                  <p className="text-[12px] text-[#45474c]">Ajukan klaim melalui katalog barang temuan jika ada barang milik Anda.</p>
+                  <EmptyStateAbstract />
+                  <p className="text-[14px] font-bold text-[#091426]">Belum ada klaim aktif</p>
                 </div>
               ) : (
                 activeClaims.map((item) => (
@@ -488,11 +499,18 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="w-14 h-14 rounded-xl object-cover border border-[#eaedff]"
-                        />
+                        <div className="relative w-14 h-14 rounded-xl bg-[#f2f3ff] border border-[#eaedff] overflow-hidden shrink-0 flex items-center justify-center">
+                          <span className="material-symbols-outlined text-[22px] text-[#8590a6]">inventory_2</span>
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                            }}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                        </div>
                         <div>
                           <div className="text-[12px] font-mono text-[#1d4ed8] font-bold">
                             #{item.id} {item.claimId ? `• ${item.claimId}` : ''}
@@ -528,11 +546,18 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                   className="p-5 rounded-2xl bg-white border border-[#eaedff] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-12 h-12 rounded-xl object-cover border border-[#eaedff]"
-                    />
+                    <div className="relative w-12 h-12 rounded-xl bg-[#f2f3ff] border border-[#eaedff] overflow-hidden shrink-0 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[20px] text-[#8590a6]">inventory_2</span>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                    </div>
                     <div>
                       <div className="text-[12px] font-mono text-[#45474c]">#{item.id}</div>
                       <h4 className="text-[15px] font-bold text-[#091426]">{item.title}</h4>
@@ -551,34 +576,25 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
         {/* Right Panel: Rules & Claim Queue Showcase (4 Cols) */}
         <div className="lg:col-span-4 space-y-4">
           {/* Rules Guidelines */}
-          <div className="p-5 rounded-2xl bg-[#f2f3ff] border border-[#eaedff] shadow-sm space-y-3">
+          <div className="p-5 rounded-2xl bg-[#f2f3ff] border border-[#eaedff] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-bold text-[#091426] uppercase tracking-wider">
-                Prosedur Validasi Klaim
+              <span className="text-[12px] font-bold text-[#091426] uppercase tracking-wider">
+                Alur Validasi
               </span>
               <span className="material-symbols-outlined text-[18px] text-[#1d4ed8]">verified</span>
             </div>
-            <p className="text-[12px] text-[#45474c] leading-relaxed">
-              Untuk memastikan keabsahan kepemilikan, setiap klaim barang harus melalui 3 lapis validasi standar K3L Universitas:
-            </p>
             <ul className="space-y-2 text-[12px] text-[#131b2e]">
-              <li className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[16px] text-[#1d4ed8] mt-0.5">
-                  check_circle
-                </span>
-                <span>Pencocokan Ciri Khusus Rahasia yang tidak dipublikasikan.</span>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1d4ed8] shrink-0" />
+                <span>Cocokkan ciri rahasia</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[16px] text-[#1d4ed8] mt-0.5">
-                  check_circle
-                </span>
-                <span>Bukti kepemilikan faktual (Nota, Foto pemakaian, atau No. Seri).</span>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1d4ed8] shrink-0" />
+                <span>Bawa bukti &amp; KTM/KTP</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[16px] text-[#1d4ed8] mt-0.5">
-                  check_circle
-                </span>
-                <span>Tanda tangan digital via SSO saat penyerahan fisik di loket posko.</span>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00a472] shrink-0" />
+                <span>Tanda tangan di loket</span>
               </li>
             </ul>
             <div className="pt-2 border-t border-[#dae2fd]">
@@ -586,40 +602,44 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                 onClick={() => onNavigate('catalog')}
                 className="flex items-center justify-between w-full text-[#1d4ed8] text-[13px] font-bold hover:underline cursor-pointer"
               >
-                <span>Periksa Katalog Temuan Posko</span>
+                <span>Buka Katalog</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </button>
             </div>
           </div>
 
           {/* Claim Ticket Interactive Card */}
-          <div className="p-5 rounded-2xl bg-white border border-[#eaedff] shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-[15px] font-bold text-[#091426]">Klaim Sedang Diproses</h4>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#dce1ff] text-[#001551] text-[11px] font-bold">
-                1 Pengajuan
-              </span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[#f2f3ff] space-y-2 border border-[#eaedff]">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-mono text-[#1d4ed8] font-bold">#CLM-9032</span>
-                <span className="text-[#45474c]">Target: #{targetItem.id}</span>
+          {targetItem && (
+            <div className="p-5 rounded-2xl bg-white border border-[#eaedff] shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-[15px] font-bold text-[#091426]">Klaim Sedang Diproses</h4>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#dce1ff] text-[#001551] text-[11px] font-bold">
+                  1 Pengajuan
+                </span>
               </div>
-              <h5 className="text-[14px] font-bold text-[#091426]">{targetItem.title}</h5>
-              <p className="text-[12px] text-[#45474c]">
-                Status: <span className="font-bold text-[#1d4ed8]">Menunggu Verifikasi Koordinator</span>
-              </p>
-              <div className="pt-2 flex items-center justify-between">
-                <button
-                  onClick={() => setIsClaimModalOpen(true)}
-                  className="text-[#1d4ed8] text-[12px] font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Buka Formulir Verifikasi</span>
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </button>
+              <div className="p-3.5 rounded-xl bg-[#f2f3ff] space-y-2 border border-[#eaedff]">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="font-mono text-[#1d4ed8] font-bold">
+                    #{targetItem.claimId || 'CLM-9032'}
+                  </span>
+                  <span className="text-[#45474c]">Target: #{targetItem.id}</span>
+                </div>
+                <h5 className="text-[14px] font-bold text-[#091426]">{targetItem.title}</h5>
+                <p className="text-[12px] text-[#45474c]">
+                  Status: <span className="font-bold text-[#1d4ed8]">Menunggu Verifikasi Koordinator</span>
+                </p>
+                <div className="pt-2 flex items-center justify-between">
+                  <button
+                    onClick={() => setIsClaimModalOpen(true)}
+                    className="text-[#1d4ed8] text-[12px] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Buka Formulir Verifikasi</span>
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Campus Location Map Quick Reference */}
           <div className="p-5 rounded-2xl bg-white border border-[#eaedff] shadow-sm space-y-3">
@@ -627,11 +647,18 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
               <h4 className="text-[15px] font-bold text-[#091426]">Posko Penyerahan Resmi</h4>
               <span className="text-[11px] font-bold text-[#00a472]">Buka s.d 16:30</span>
             </div>
-            <img
-              className="w-full h-36 object-cover rounded-xl shadow-inner border border-[#eaedff]"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4LJCshThwwj7YmuKQfwhwRGNzD-j6j7LmfgX6Yw4ZGUN0Sp9cxHw3VCqq0lB4GLqJD_ftqlcxEc9ouKqZx-ougX1i2W7ZWq6eVylzfXWzCNQUs1JRnNoQSq71W55cVPAyt418Sor-XInlkyPqOcL1Pc0smIuTfxr0jVxMEDV8ft-N9qi0wG3uyfUzB7lr_2s6AwJTNw9LEcN4d9wrLVh7vt4y4hbXKF2oBzihRXU"
-              alt="Peta Lokasi Posko Perpustakaan Pusat"
-            />
+            <div className="relative w-full h-36 rounded-xl bg-[#f2f3ff] shadow-inner border border-[#eaedff] overflow-hidden flex items-center justify-center">
+              <span className="material-symbols-outlined text-[32px] text-[#8590a6]">location_on</span>
+              <img
+                className="absolute inset-0 w-full h-full object-cover"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4LJCshThwwj7YmuKQfwhwRGNzD-j6j7LmfgX6Yw4ZGUN0Sp9cxHw3VCqq0lB4GLqJD_ftqlcxEc9ouKqZx-ougX1i2W7ZWq6eVylzfXWzCNQUs1JRnNoQSq71W55cVPAyt418Sor-XInlkyPqOcL1Pc0smIuTfxr0jVxMEDV8ft-N9qi0wG3uyfUzB7lr_2s6AwJTNw9LEcN4d9wrLVh7vt4y4hbXKF2oBzihRXU"
+                alt="Peta Lokasi Posko Perpustakaan Pusat"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                }}
+              />
+            </div>
             <div className="space-y-1 text-[12px]">
               <p className="font-bold text-[#091426]">Loket 1 - Perpustakaan Pusat Kampus</p>
               <p className="text-[#45474c] leading-relaxed">
@@ -668,7 +695,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
       </div>
 
       {/* Modal Dialog Pratinjau Pengajuan Klaim */}
-      {isClaimModalOpen && (
+      {isClaimModalOpen && targetItem && (
         <div className="fixed inset-0 z-50 bg-[#091426]/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-[#eaedff]">
             {/* Modal Header */}
@@ -701,11 +728,18 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             {/* Modal Body */}
             <form onSubmit={handleModalSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
               <div className="p-3.5 rounded-xl bg-[#f2f3ff] flex items-center gap-3 border border-[#eaedff]">
-                <img
-                  src={targetItem.imageUrl}
-                  alt={targetItem.title}
-                  className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
-                />
+                <div className="relative w-14 h-14 rounded-lg bg-[#e2e7ff] overflow-hidden shrink-0 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[22px] text-[#8590a6]">inventory_2</span>
+                  <img
+                    src={targetItem.imageUrl}
+                    alt={targetItem.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).classList.add('hidden');
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
                 <div className="text-[12px] min-w-0">
                   <p className="text-[#45474c]">Ditemukan di: {targetItem.location}</p>
                   <p className="font-bold text-[#091426] text-[13px] truncate">{targetItem.title}</p>

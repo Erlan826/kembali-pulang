@@ -1,5 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FoundItem, UserProfile, getInitials } from '../data/mockData';
+import { BapPrintPreviewModal } from './BapPrintSheet';
+import { BapDocumentData } from '../utils/bapPrint';
+import { QrScannerPanel } from './QrScannerPanel';
 
 interface BastHandoverViewProps {
   item: FoundItem;
@@ -20,6 +23,7 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
 }) => {
   const [ticketSearch, setTicketSearch] = useState(item.pickupCode || item.claimId || item.id);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanSuccessNote, setScanSuccessNote] = useState<string | null>(null);
   const [step1Checked, setStep1Checked] = useState(true);
   const [step2Checked, setStep2Checked] = useState(true);
   const [step3Checked, setStep3Checked] = useState(true);
@@ -36,9 +40,28 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
   });
   const [studentSigned, setStudentSigned] = useState(false);
   const [officerSigned, setOfficerSigned] = useState(false);
+  const [studentSigUrl, setStudentSigUrl] = useState<string | null>(null);
+  const [officerSigUrl, setOfficerSigUrl] = useState<string | null>(null);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
+
+  useEffect(() => {
+    setStudentSigned(false);
+    setOfficerSigned(false);
+    setStudentSigUrl(null);
+    setOfficerSigUrl(null);
+    setFormError(null);
+    setTicketSearch(item.pickupCode || item.claimId || item.id);
+    const clearPad = (canvas: HTMLCanvasElement | null) => {
+      const ctx = canvas?.getContext('2d');
+      if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    clearPad(studentCanvasRef.current);
+    clearPad(officerCanvasRef.current);
+  }, [item.id, item.pickupCode, item.claimId]);
 
   const generatedBastNumber =
-    item.bastNumber || `BAST/K3L-UI/${new Date().getFullYear()}/${item.id.slice(-4)}`;
+    item.bastNumber?.replace(/BAST/gi, 'BAP') ||
+    `BAP/K3L-UI/${new Date().getFullYear()}/${item.id.slice(-4)}`;
 
   const searchMatches = useMemo(() => {
     const q = ticketSearch.trim().toLowerCase().replace(/^#/, '');
@@ -104,8 +127,26 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
     ctx.stroke();
   };
 
+  const captureSignatures = () => {
+    if (studentSigned && studentCanvasRef.current) {
+      setStudentSigUrl(studentCanvasRef.current.toDataURL('image/png'));
+    } else {
+      setStudentSigUrl(null);
+    }
+    if (officerSigned && officerCanvasRef.current) {
+      setOfficerSigUrl(officerCanvasRef.current.toDataURL('image/png'));
+    } else {
+      setOfficerSigUrl(null);
+    }
+  };
+
   const handlePointerUp = (pad: 'student' | 'officer') => {
     isDrawingRef.current[pad] = false;
+    const canvas = pad === 'student' ? studentCanvasRef.current : officerCanvasRef.current;
+    if (canvas) {
+      if (pad === 'student') setStudentSigUrl(canvas.toDataURL('image/png'));
+      else setOfficerSigUrl(canvas.toDataURL('image/png'));
+    }
   };
 
   const clearCanvas = (pad: 'student' | 'officer') => {
@@ -115,8 +156,18 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-    if (pad === 'student') setStudentSigned(false);
-    else setOfficerSigned(false);
+    if (pad === 'student') {
+      setStudentSigned(false);
+      setStudentSigUrl(null);
+    } else {
+      setOfficerSigned(false);
+      setOfficerSigUrl(null);
+    }
+  };
+
+  const openBapPreview = () => {
+    captureSignatures();
+    setShowPrintPreview(true);
   };
 
   const handleComplete = () => {
@@ -133,6 +184,7 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
       return;
     }
     setFormError(null);
+    captureSignatures();
     onCompleteHandover(item, generatedBastNumber);
     setShowSuccessModal(true);
   };
@@ -141,6 +193,37 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
   const recipientNim = item.claimantNim || userProfile.nim;
   const recipientMajor = item.claimantMajor || userProfile.program;
   const recipientEmail = item.claimantEmail || userProfile.email;
+
+  const bapDocumentData: BapDocumentData = {
+    bastNumber: generatedBastNumber,
+    dateLabel:
+      item.bastDate ||
+      new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+    itemId: item.id,
+    itemTitle: item.title,
+    itemCategory: item.categoryLabel,
+    foundDate: item.foundDate,
+    foundLocation: item.location,
+    storageLocation: item.storageLocation,
+    recipientName,
+    recipientNim,
+    recipientMajor,
+    recipientEmail,
+    officerName: 'Bripka Sunarto',
+    officerId: 'K3L-8821 / NIP 198204122005011003',
+    checks: {
+      identity: step1Checked,
+      secretClue: step2Checked,
+      condition: step3Checked,
+    },
+    studentSignatureUrl: studentSigUrl,
+    officerSignatureUrl: officerSigUrl,
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -157,10 +240,10 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#091426] tracking-tight">
-            Verifikasi &amp; Berita Acara Serah Terima (BAST)
+            Verifikasi &amp; Berita Acara Serah Terima
           </h1>
           <p className="text-[13px] text-[#45474c] mt-0.5">
-            Proses validasi fisik tatap muka, pembuktian kepemilikan riil, dan penerbitan BAST resmi.
+            Proses validasi fisik tatap muka, pembuktian kepemilikan riil, dan penerbitan dokumen serah terima resmi.
           </p>
         </div>
 
@@ -191,13 +274,13 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
                 search
               </span>
               <input
-                className="w-full pl-11 pr-36 py-3 bg-[#f2f3ff] rounded-xl text-[14px] text-[#091426] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] border border-[#eaedff]"
+                className="w-full pl-11 pr-4 sm:pr-44 py-3 bg-[#f2f3ff] rounded-xl text-[14px] text-[#091426] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] border border-[#eaedff]"
                 placeholder="Cari kode tiket (#CLM / #INV) atau nama pengklaim..."
                 type="text"
                 value={ticketSearch}
                 onChange={(e) => setTicketSearch(e.target.value)}
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#dce1ff] text-[#001551]">
+              <span className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#dce1ff] text-[#001551]">
                 {item.statusLabel}
               </span>
             </div>
@@ -218,7 +301,7 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
         {/* Quick item selector pills from search matches */}
         {searchMatches.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold text-[#45474c] uppercase">Pilih Item BAST:</span>
+            <span className="text-[11px] font-bold text-[#45474c] uppercase">Pilih Item Serah Terima:</span>
             {searchMatches.map((m) => (
               <button
                 key={m.id}
@@ -240,58 +323,56 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
           </div>
         )}
 
-        {/* Viewfinder Scanner */}
+        {/* Live Camera QR Scanner Panel */}
         {scannerOpen && (
-          <div className="bg-[#091426] text-white rounded-2xl p-4 relative overflow-hidden transition-all space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-2 text-[12px]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00a472] animate-ping"></span>
-                <span>Webcam Scanner HD v2.4 - Pilih Tiket Simulasi Scan QR</span>
-              </div>
-              <button
-                onClick={() => setScannerOpen(false)}
-                className="text-[#8590a6] hover:text-white cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </button>
+          <QrScannerPanel
+            foundItems={foundItems}
+            onClose={() => setScannerOpen(false)}
+            onMatchedItem={(matched, rawCode) => {
+              onSelectItem(matched.id);
+              setTicketSearch(matched.pickupCode || matched.claimId || matched.id);
+              setScannerOpen(false);
+              setScanSuccessNote(
+                `QR berhasil dipindai (${rawCode}) — Tiket #${matched.id} dimuat.`
+              );
+              window.setTimeout(() => setScanSuccessNote(null), 5000);
+            }}
+          />
+        )}
+
+        {scanSuccessNote && (
+          <div className="rounded-xl px-4 py-2.5 bg-[#00301e] text-[#6ffbbe] text-[12px] font-semibold flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="material-symbols-outlined text-[18px] shrink-0">qr_code_2</span>
+              <span className="truncate">{scanSuccessNote}</span>
             </div>
-            <div className="relative w-full max-w-sm mx-auto h-36 bg-white/5 rounded-xl flex items-center justify-center border border-white/10">
-              <div className="border-2 border-[#4069f2] rounded-xl w-32 h-32 flex flex-col justify-between p-2">
-                <span className="text-[10px] font-mono text-[#dce1ff]">AUTO-FOCUS</span>
-                <div className="w-full h-0.5 bg-[#4069f2] animate-pulse"></div>
-                <span className="text-[10px] font-mono text-[#dce1ff] text-right">SCAN READY</span>
-              </div>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {foundItems
-                .filter((i) => i.status !== 'selesai')
-                .slice(0, 3)
-                .map((qrTarget) => (
-                  <button
-                    key={qrTarget.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectItem(qrTarget.id);
-                      setTicketSearch(qrTarget.pickupCode || qrTarget.claimId || qrTarget.id);
-                      setScannerOpen(false);
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-[#1d4ed8] hover:bg-[#1d4ed8]/90 text-white text-[11px] font-bold cursor-pointer"
-                  >
-                    Simulasi Scan QR #{qrTarget.id}
-                  </button>
-                ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setScanSuccessNote(null)}
+              className="text-[#6ffbbe]/80 hover:text-white cursor-pointer shrink-0"
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
           </div>
         )}
 
         {/* Banner Ringkasan Tiket Terpilih */}
         <div className="bg-[#f2f3ff] rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-[#eaedff]">
           <div className="md:col-span-4 flex items-center gap-3">
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-white border border-[#eaedff]"
-            />
+            <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-white border border-[#eaedff] flex items-center justify-center">
+              <span className="material-symbols-outlined text-[24px] text-[#c5c6cd]" aria-hidden="true">
+                inventory_2
+              </span>
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).classList.add('hidden');
+                }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px]">
                 <span className="font-mono font-bold text-[#1d4ed8]">
@@ -428,14 +509,14 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
           </label>
         </section>
 
-        {/* BAGIAN 3: Formulir Berita Acara Serah Terima (BAST Digital) */}
+        {/* BAGIAN 3: Formulir Berita Acara Serah Terima Digital */}
         <section className="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-[#eaedff] space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#eaedff]">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#45474c]">
                 Dokumen Hukum &amp; Audit Kampus
               </span>
-              <h3 className="text-[18px] font-bold text-[#091426]">BAST Digital K3L</h3>
+              <h3 className="text-[18px] font-bold text-[#091426]">Berita Acara Digital K3L</h3>
             </div>
             <div className="text-left sm:text-right">
               <span className="block font-mono text-[12px] font-bold text-[#091426]">
@@ -556,21 +637,31 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
           </label>
 
           {/* Submit Actions */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('coordinator')}
-              className="px-4 py-2.5 rounded-xl bg-[#f2f3ff] text-[#45474c] hover:bg-[#eaedff] text-[13px] font-bold cursor-pointer transition-colors"
-            >
-              Simpan Draf &amp; Kembali
-            </button>
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('coordinator')}
+                className="px-4 py-2.5 rounded-xl bg-[#f2f3ff] text-[#45474c] hover:bg-[#eaedff] text-[13px] font-bold cursor-pointer transition-colors"
+              >
+                Kembali
+              </button>
+              <button
+                type="button"
+                onClick={openBapPreview}
+                className="px-4 py-2.5 rounded-xl bg-white text-[#091426] hover:bg-[#f2f3ff] border border-[#dae2fd] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px] text-[#1d4ed8]">print</span>
+                <span>Pratinjau BAP</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleComplete}
               className="px-6 py-3 rounded-xl bg-[#091426] hover:bg-[#1d4ed8] text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95"
             >
               <span className="material-symbols-outlined text-[20px]">assignment_turned_in</span>
-              <span>Selesaikan &amp; Tandai Dikembalikan (Cetak BAP)</span>
+              <span>Selesaikan &amp; Cetak BAP</span>
             </button>
           </div>
         </section>
@@ -586,7 +677,7 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
             <div className="text-center space-y-1">
               <h3 className="text-2xl font-bold text-[#091426]">Serah Terima Berhasil Disahkan!</h3>
               <p className="text-[13px] text-[#45474c]">
-                Dokumen BAST <strong className="font-mono">{generatedBastNumber}</strong> telah diterbitkan dan tersimpan dalam pangkalan data audit universitas.
+                Dokumen <strong className="font-mono">{generatedBastNumber}</strong> telah diterbitkan dan tersimpan dalam pangkalan data audit universitas.
               </p>
             </div>
 
@@ -612,8 +703,8 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
             <div className="flex gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="flex-1 py-3 px-4 rounded-xl bg-[#091426] text-white font-bold text-[13px] flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:bg-[#1e293b]"
+                onClick={openBapPreview}
+                className="flex-1 py-3 px-4 rounded-xl bg-[#091426] text-white font-bold text-[13px] flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:bg-[#1d4ed8] transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px]">print</span>
                 <span>Cetak Salinan Fisik BAP</span>
@@ -632,6 +723,13 @@ export const BastHandoverView: React.FC<BastHandoverViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Minimalist A4 BAP Print Preview Modal (portaled to document.body) */}
+      <BapPrintPreviewModal
+        isOpen={showPrintPreview}
+        onClose={() => setShowPrintPreview(false)}
+        data={bapDocumentData}
+      />
     </div>
   );
 };

@@ -123,7 +123,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
     setIsExporting(true);
     setTimeout(() => {
       const rows: string[][] = [
-        ['ID Inventaris', 'Nama Barang', 'Kategori', 'Lokasi Temuan', 'Status', 'Pengklaim', 'No BAST'],
+        ['ID Inventaris', 'Nama Barang', 'Kategori', 'Lokasi Temuan', 'Status', 'Pengklaim', 'No Berita Acara'],
         ...foundItems.map((item) => [
           item.id,
           item.title,
@@ -131,7 +131,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
           item.location,
           item.statusLabel,
           item.claimantName || '-',
-          item.bastNumber || '-',
+          item.bastNumber?.replace(/BAST/gi, 'BAP') || '-',
         ]),
       ];
       downloadCsv(`laporan-audit-k3l-${period}-${building}.csv`, rows);
@@ -171,20 +171,14 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
         {/* Header Section */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-[#eaedff]">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#dce1ff] text-[#001551] text-[11px] font-bold uppercase tracking-wider">
-                Biro Kemahasiswaan &amp; K3L
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00a472]"></span>
-              <span className="text-[12px] text-[#45474c] font-semibold">
-                Sistem Monitoring Terpusat v3.8
-              </span>
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">
+              <span>Biro Kemahasiswaan &amp; K3L</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#091426] tracking-tight">
-              Pusat Analitik &amp; Tata Kelola Barang Hilang Kampus
+              Analitik &amp; Tata Kelola
             </h1>
             <p className="text-[13px] text-[#45474c]">
-              Evaluasi efisiensi pengembalian aset, audit kepatuhan posko, dan integritas pencocokan identitas.
+              Evaluasi pengembalian aset dan audit kepatuhan posko.
             </p>
           </div>
 
@@ -242,16 +236,16 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-[#091426]">{analytics.totalFound}</span>
+                <span className="text-3xl font-extrabold text-[#091426] tabular-nums">{analytics.totalFound}</span>
                 <span className="text-[13px] font-bold text-[#45474c]">Barang</span>
               </div>
             </div>
             <div className="mt-4 pt-2 border-t border-[#f2f3ff] flex items-center justify-between text-[11px]">
-              <span className="text-[#00a472] font-bold flex items-center gap-1">
+              <span className="text-[#00a472] font-bold flex items-center gap-1 tabular-nums">
                 <span className="material-symbols-outlined text-[14px]">trending_up</span>
                 {analytics.liveItemsCount} Aktif Sesi Ini
               </span>
-              <span className="text-[#45474c]">{analytics.liveLostCount} Lapor Hilang</span>
+              <span className="text-[#45474c] tabular-nums">{analytics.liveLostCount} Lapor Hilang</span>
             </div>
           </div>
 
@@ -266,8 +260,8 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-[#091426]">{analytics.recoveryRate}%</span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#6ffbbe] text-[#002113] uppercase">
+                <span className="text-3xl font-extrabold text-[#091426] tabular-nums">{analytics.recoveryRate}%</span>
+                <span className="text-[11px] font-bold text-[#00a472]">
                   Sangat Baik
                 </span>
               </div>
@@ -475,7 +469,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
             <div className="lg:col-span-6 bg-[#f2f3ff] rounded-2xl p-5 border border-[#eaedff] space-y-4">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-bold uppercase text-[#45474c] flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#ba1a1a] animate-ping"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#ba1a1a]"></span>
                   Denah Heatmap Kampus Utama
                 </span>
                 <button
@@ -905,10 +899,10 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
               {selectedAuditItem.bastNumber && (
                 <div>
                   <span className="font-bold text-[#45474c] uppercase text-[10px] block">
-                    Nomor BAST
+                    Nomor Berita Acara
                   </span>
                   <span className="font-mono font-bold text-[#1d4ed8]">
-                    {selectedAuditItem.bastNumber}
+                    {selectedAuditItem.bastNumber.replace(/BAST/gi, 'BAP')}
                   </span>
                 </div>
               )}
