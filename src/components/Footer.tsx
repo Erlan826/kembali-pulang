@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContact }) => {
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <img
-                src="/assets/aistudio/Image_18_7b9afcbe.png"
+                src={`${import.meta.env.BASE_URL}assets/aistudio/Image_18_7b9afcbe.png`}
                 alt="Logo Kembali Pulang"
                 className="h-7 w-auto object-contain"
                 onError={(e) => {

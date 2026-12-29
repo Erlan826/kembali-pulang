@@ -365,7 +365,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 text-left transition-opacity whitespace-nowrap hover:opacity-85 cursor-pointer"
           >
             <img
-              src="/assets/aistudio/Image_18_7b9afcbe.png"
+              src={`${import.meta.env.BASE_URL}assets/aistudio/Image_18_7b9afcbe.png`}
               alt="Logo Kembali Pulang"
               className="w-8 h-8 object-contain rounded-lg shrink-0"
               onError={(e) => {
